@@ -20,14 +20,16 @@ pub fn formants_from_lpc(Array[Double], Int32, FormantConfig) -> FormantFrame
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct Formant {
   frequency : Double
   bandwidth : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn Formant::equal(Self, Self) -> Bool
 pub fn Formant::not_equal(Self, Self) -> Bool
 pub fn Formant::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct FormantConfig {
   lpc_order : Int32
   min_frequency : Double
@@ -36,13 +38,14 @@ pub(all) struct FormantConfig {
   pre_emphasis : Double
   frame_length : Int32
   hop_length : Int32
-} derive(@debug.Debug)
+}
 pub fn FormantConfig::default() -> Self
 pub fn FormantConfig::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct FormantFrame {
   formants : Array[Formant]
-} derive(@debug.Debug)
+}
 pub fn FormantFrame::to_repr(Self) -> @debug.Repr
 
 // Type aliases

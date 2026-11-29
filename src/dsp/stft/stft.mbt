@@ -20,12 +20,16 @@ pub fn stft_spectrogram(
   let win = @window.create_window(config.window, win_length)
   let frame_buf : Array[Double] = Array::make(n_fft, 0.0)
   let imaginary : Array[Double] = Array::make(n_fft, 0.0)
+  let transform = match @fft.TransformWorkspace::new(n_fft) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
 
   for frame_idx in 0..<n_frames {
     let start = frame_idx * hop_length
     @framing.window_frame(audio, start, win, frame_buf)
     imaginary.fill(0.0)
-    match @fft.transform_in_place(frame_buf, imaginary, n_fft, false) {
+    match transform.apply(frame_buf, imaginary, false) {
       Ok(_) => ()
       Err(e) => return Err(e)
     }
@@ -47,7 +51,7 @@ pub fn stft_spectrogram(
 }
 
 ///|
-/// STFT returning full complex frames across time.
+/// STFT returning one-sided complex frequency bins for each time frame.
 pub fn stft_complex(
   samples : Array[Double],
   config : @types.FeatureConfig,
@@ -68,12 +72,16 @@ pub fn stft_complex(
   let win = @window.create_window(config.window, win_length)
   let re : Array[Double] = Array::make(n_fft, 0.0)
   let im : Array[Double] = Array::make(n_fft, 0.0)
+  let transform = match @fft.TransformWorkspace::new(n_fft) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
 
   for frame_idx in 0..<n_frames {
     let start = frame_idx * hop_length
     @framing.window_frame(audio, start, win, re)
     im.fill(0.0)
-    match @fft.transform_in_place(re, im, n_fft, false) {
+    match transform.apply(re, im, false) {
       Ok(_) => ()
       Err(e) => return Err(e)
     }
@@ -127,6 +135,10 @@ pub fn istft(
 
   let re : Array[Double] = Array::make(n_fft, 0.0)
   let im : Array[Double] = Array::make(n_fft, 0.0)
+  let transform = match @fft.TransformWorkspace::new(n_fft) {
+    Ok(value) => value
+    Err(error) => return Err(error)
+  }
 
   for frame_idx in 0..<n_frames {
     let start = frame_idx * hop_length
@@ -142,7 +154,7 @@ pub fn istft(
       im[n_fft - k] = -f[k].im
     }
 
-    match @fft.transform_in_place(re, im, n_fft, true) {
+    match transform.apply(re, im, true) {
       Ok(_) => ()
       Err(e) => return Err(e)
     }

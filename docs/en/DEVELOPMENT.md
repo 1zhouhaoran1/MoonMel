@@ -4,7 +4,7 @@
 
 ## Toolchain
 
-Require `moonc >= 0.10.16`, Node.js 22.12+ or 24+, pnpm 11.14.0. Verify with `node tools/quality/check-toolchain.mjs`. The acceptance workstation's isolated SDK is `A:/DevEnv/SDKs/MoonBit/latest-20261030` (moonc 0.10.18); select it with `. ./tools/dev/activate.ps1`, or point `MOONMEL_MOON_HOME` at another toolchain. This does not change the system installation.
+Require `moonc >= 1.0.0-rc1`, Node.js 22.12+ or 24+, pnpm 11.14.0. Verify with `node tools/quality/check-toolchain.mjs`. The acceptance workstation's isolated SDK is `A:/DevEnv/SDKs/MoonBit/moonmel-1.0.0-rc1` (moonc 1.0.0-rc1); select it with `. ./tools/dev/activate.ps1`, or point `MOONMEL_MOON_HOME` at another toolchain. This does not change the system installation.
 
 ```sh
 moon info
@@ -17,11 +17,12 @@ moon test --target js --deny-warn
 moon test --target native --deny-warn
 moon run examples/basic --target js
 moon run examples/streaming --target js
+moon run examples/waveform --target js
 ```
 
-On Windows, the MoonBit 0.10.18 runtime requires complete Visual Studio C++ tools and Windows SDK headers/libraries. Use the Native commands above, or `pwsh -File tools/quality/test-native.ps1` for tests and add `-Build` for a release build. The helper now lets Moon select its supported compiler rather than forcing MinGW, and preserves explicit caller compiler settings. The [acceptance record](ACCEPTANCE.md) records local and remote results separately.
+On Windows, the verified Native configuration uses complete Visual Studio C++ tools and Windows SDK headers/libraries. Use the Native commands above, or `pwsh -File tools/quality/test-native.ps1` for tests and add `-Build` for a release build. The helper now lets Moon select its supported compiler rather than forcing MinGW, and preserves explicit caller compiler settings. The [acceptance record](ACCEPTANCE.md) records local and remote results separately.
 
-The source and generated interfaces have been normalized with the 0.10.18 formatter: `Int32` type spelling, current optional-parameter syntax and layout. `moon fmt --check` passes. Run it after formatting and regenerating interfaces to verify consistency.
+The RC1 formatter uses `#derive(...)` before type declarations. Browser exports use `#export_name` on adapters with fixed-size foreign inputs. Run `moon info` and `moon fmt --check` when updating interfaces.
 
 The [0.1.6 development series](DEVELOPMENT_SERIES.md) documents the new WAV, streaming, CMVN and frame-batch APIs. CI also runs `node --test tools/quality/check-architecture.test.mjs`; architecture checks read the current module namespace and count actual internal imports.
 
@@ -48,11 +49,22 @@ uv pip install --python A:\DevEnv\Envs\moonmel_py\Scripts\python.exe -r tools/re
 
 If this environment already exists, skip creation and use it. On Linux/macOS choose an isolated development environment in the host's approved environment directory and pass its interpreter to `uv pip install --python`. The script builds current JS, compares complete Mel/Log-Mel/MFCC matrices plus selected STFT bins and records actual package versions and tolerances. `validate_reference.py` only generates older spot-check vectors; generating those vectors does not itself prove MoonMel parity.
 
+## Local performance benchmark
+
+From the repository root, use the same MoonBit toolchain and Node version for both measurements.
+
+```sh
+node tools/build/sync-web.mjs
+node tools/benchmark/core.mjs
+```
+
+The benchmark uses deterministic 16 kHz audio, eight warmups and 21 timed runs per case. It reports median and P95 latency for three configurations across 400- and 1024-point FFTs. Timing includes binding validation, feature extraction, JSON serialization and parsing. Compare results on the same host with the same settings. Browser transport, rendering and competitor comparisons require separate measurements.
+
 ## CI and publishing
 
-`.github/workflows/ci.yml` performs check, build, test and example execution for all four targets, then builds the demo and tests its bindings. The minimum compiler gate runs in each job. See GitHub Actions for actual remote results. Version 0.1.6 is released on mooncakes.io as `1zhouhaoran1/moonmel`; `moon publish` releases subsequent versions.
+`.github/workflows/ci.yml` performs check, build, test and example execution for all four targets, then builds the demo and tests its bindings. The workflow pins compiler build `1.0.0-rc1+3c0520448` and checks the minimum version. See GitHub Actions for actual remote results. Install the package with `moon add 1zhouhaoran1/moonmel@0.1.8`. Use `moon publish` to release a new version to Mooncakes.
 
-For Windows Native release artifacts on 0.10.18, use `moon build --target native --release` in a complete MSVC developer environment; do not use the legacy MinGW adapter.
+Build Windows Native release artifacts with `moon build --target native --release` in an MSVC developer environment.
 
 ## GitHub Pages
 

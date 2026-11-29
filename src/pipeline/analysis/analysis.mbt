@@ -1,12 +1,13 @@
 ///|
 /// One analysis result with shared intermediate matrices.
+#derive(Debug)
 pub(all) struct AnalysisResult {
   stft : @types.FeatureMatrix
   filterbank : @types.FeatureMatrix
   mel : @types.FeatureMatrix
   log_mel : @types.FeatureMatrix
   mfcc : @types.FeatureMatrix
-} derive(Debug)
+}
 
 ///|
 /// Execute STFT -> Mel -> Log-Mel -> MFCC once in dependency order.

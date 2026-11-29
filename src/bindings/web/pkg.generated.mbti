@@ -10,6 +10,14 @@ pub fn analyze_config(Array[Double], @types.FeatureConfig) -> String
 
 pub fn decode_wav_audio(Array[Byte]) -> String
 
+pub fn export_decode_wav_audio(FixedArray[Byte]) -> String
+
+pub fn export_process_audio(FixedArray[Double], Int32, Int32, Int32, Int32, Int32) -> String
+
+pub fn export_process_audio_config(FixedArray[Double], Int32, Int32, Int32, Int32, Int32, Int32, Bool, Double) -> String
+
+pub fn export_process_wav_bytes(FixedArray[Byte], Int32, Int32, Int32, Int32) -> String
+
 pub fn process_audio(Array[Double], Int32, Int32, Int32, Int32, Int32) -> String
 
 pub fn process_audio_config(Array[Double], Int32, Int32, Int32, Int32, Int32, Int32, Bool, Double) -> String

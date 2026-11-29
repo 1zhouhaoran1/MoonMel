@@ -155,15 +155,16 @@ pub fn apply_filterbank(
   let mel_spec = @types.FeatureMatrix::zeros(n_mels, n_frames)
 
   for m in 0..<n_mels {
-    for t in 0..<n_frames {
-      let mut sum = 0.0
-      for k in 0..<n_bins {
-        let weight = fb.at(m, k)
-        if weight != 0.0 {
-          sum = sum + weight * spec.at(k, t)
+    let weights = fb.get_row(m)
+    let output = mel_spec.get_row(m)
+    for k in 0..<n_bins {
+      let weight = weights[k]
+      if weight != 0.0 {
+        let input = spec.get_row(k)
+        for t in 0..<n_frames {
+          output[t] = output[t] + weight * input[t]
         }
       }
-      mel_spec.set(m, t, sum)
     }
   }
 

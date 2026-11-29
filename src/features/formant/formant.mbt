@@ -7,19 +7,22 @@ let two_pi : Double = 2.0 * pi
 
 ///|
 /// Formant represents an acoustic resonance of the vocal tract.
+#derive(Debug, Eq)
 pub(all) struct Formant {
   frequency : Double // Center frequency in Hz (e.g. F1, F2, F3)
   bandwidth : Double // 3dB bandwidth in Hz
-} derive(Debug, Eq)
+}
 
 ///|
 /// Formant analysis result for a single audio frame.
+#derive(Debug)
 pub(all) struct FormantFrame {
   formants : Array[Formant]
-} derive(Debug)
+}
 
 ///|
 /// Configuration parameters for formant extraction.
+#derive(Debug)
 pub(all) struct FormantConfig {
   lpc_order : Int32 // Order of LPC all-pole model (default: 12)
   min_frequency : Double // Minimum valid formant frequency in Hz (default: 50.0)
@@ -28,7 +31,7 @@ pub(all) struct FormantConfig {
   pre_emphasis : Double // First-order high-frequency pre-emphasis factor (default: 0.97)
   frame_length : Int32 // Analysis frame length in samples (default: 400, 25ms @ 16kHz)
   hop_length : Int32 // Frame step in samples (default: 160, 10ms @ 16kHz)
-} derive(Debug)
+}
 
 ///|
 /// Default configuration for speech formant analysis at 16 kHz.

@@ -32,12 +32,23 @@ test "streaming hop larger than fft keeps the gap across chunks" {
     center: false,
   }
   let ext = @streaming.StreamingExtractor::new(config=cfg).unwrap()
-  ext.push_samples(Array::make(8, 1.0))
+  let first = [0.2, -0.3, 0.4, 0.5, -0.1, 0.8, 0.7, -0.2]
+  let second = [0.3, 0.5, 0.1, -0.2, -0.6, 0.3, 0.4, 0.8]
+  ext.push_samples(first)
   assert_eq(ext.pop_mel_frames().n_cols, 1)
-  ext.push_samples(Array::make(4, 1.0))
+  ext.try_push_samples([100.0, 200.0]).unwrap()
+  assert_eq(ext.buffered_samples(), 0)
+  assert_true(ext.try_push_samples([0.0 / 0.0, 400.0]) is Err(_))
+  ext.try_push_samples([300.0, 400.0, second[0]]).unwrap()
+  assert_eq(ext.buffered_samples(), 1)
   assert_eq(ext.available_frames(), 0)
-  ext.push_samples(Array::make(8, 1.0))
-  assert_eq(ext.pop_mel_frames().n_cols, 1)
+  ext.push_samples(Array::makei(second.length() - 1, i => second[i + 1]))
+  let actual = ext.pop_mel_frames()
+  let expected = @mel.mel_spectrogram(second, cfg).unwrap()
+  assert_eq(actual.n_cols, 1)
+  for row in 0..<expected.n_rows {
+    assert_true((actual.at(row, 0) - expected.at(row, 0)).abs() < 1.0e-10)
+  }
 }
 
 ///|

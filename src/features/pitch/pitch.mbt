@@ -1,12 +1,13 @@
 ///|
 /// YIN algorithm configuration for fundamental frequency (F0) pitch tracking.
+#derive(Debug)
 pub(all) struct YinConfig {
   f_min : Double
   f_max : Double
   threshold : Double
   frame_length : Int32
   hop_length : Int32
-} derive(Debug)
+}
 
 ///|
 /// Default YIN configuration (65 Hz to 2093 Hz, threshold 0.1, 2048 frame, 512 hop).
@@ -22,11 +23,12 @@ pub fn YinConfig::default() -> YinConfig {
 
 ///|
 /// Output of pitch tracking analysis.
+#derive(Debug)
 pub(all) struct PitchTrack {
   f0 : Array[Double] // Fundamental frequency in Hz (0.0 indicates unvoiced)
   voiced_prob : Array[Double] // Voiced confidence in range [0.0, 1.0]
   periods : Array[Double] // Period in fractional samples
-} derive(Debug)
+}
 
 ///|
 /// Compute difference function d_t(tau) for a frame of samples.

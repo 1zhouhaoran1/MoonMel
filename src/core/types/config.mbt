@@ -1,37 +1,42 @@
 ///|
 /// Window function choices for framing.
+#derive(Eq, Debug)
 pub(all) enum WindowType {
   PeriodicHann
   SymmetricHann
   Hamming
   Blackman
   Rectangular
-} derive(Eq, Debug)
+}
 
 ///|
 /// Mel scale formula choices.
+#derive(Eq, Debug)
 pub(all) enum MelScale {
   Slaney // Linear below 1 kHz, log above (librosa standard)
   Htk // Traditional HTK 2595 * log10(1 + f / 700)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Normalization options for triangular mel filters.
+#derive(Eq, Debug)
 pub(all) enum MelNorm {
   Slaney // Area normalization: divide by bandwidth (librosa standard)
   None // Peak normalization: height = 1.0
-} derive(Eq, Debug)
+}
 
 ///|
 /// Log compression representation.
+#derive(Eq, Debug)
 pub(all) enum LogScale {
   Db // 10 * log10(power) relative to ref_value, clamped by top_db
   NaturalLog // ln(max(x, eps))
   Log10 // log10(max(x, eps))
-} derive(Eq, Debug)
+}
 
 ///|
 /// FeatureConfig stores parameters for STFT, Mel, and MFCC computation.
+#derive(Debug)
 pub(all) struct FeatureConfig {
   sample_rate : Int32
   n_fft : Int32
@@ -51,7 +56,7 @@ pub(all) struct FeatureConfig {
   ref_value : Double
   amin : Double
   top_db : Double
-} derive(Debug)
+}
 
 ///|
 /// Default configuration (16 kHz, 1024 n_fft, 256 hop, 80 mel bins, 13 mfcc).

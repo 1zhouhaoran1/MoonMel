@@ -2,9 +2,10 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { verifyCompiler } from '../quality/check-toolchain.mjs';
 
 // Fail with a clear activation instruction before compiling with an older SDK.
-await import('../quality/check-toolchain.mjs');
+verifyCompiler();
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const build = spawnSync('moon', ['build', '--target', 'js', '--release'], {

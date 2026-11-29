@@ -1,5 +1,6 @@
 ///|
 /// MelError represents potential failure states in audio feature extraction.
+#derive(Eq, Debug)
 pub(all) enum MelError {
   EmptyAudio
   InvalidSampleRate(Int32)
@@ -9,7 +10,7 @@ pub(all) enum MelError {
   InvalidFrequencyRange(Double, Double)
   DimensionMismatch(String)
   WavParseError(String)
-} derive(Eq, Debug)
+}
 
 ///|
 /// Show implementation for MelError

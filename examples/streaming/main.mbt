@@ -1,5 +1,5 @@
 ///|
-/// A deterministic stereo PCM16 WAV, generated locally without external assets.
+/// A 500 Hz stereo PCM16 WAV. The right channel leads by 1/4 period at half amplitude.
 fn stereo_fixture() -> Array[Byte] {
   let frames = 1600
   let bytes = Array::make(44 + frames * 4, b'\x00')
@@ -21,10 +21,14 @@ fn stereo_fixture() -> Array[Byte] {
   bytes[32] = b'\x04'
   bytes[34] = b'\x10'
   for frame in 0..<frames {
-    let value = (12000.0 *
-    @math.sin(2.0 * @math.PI * 440.0 * frame.to_double() / 16000.0)).to_int()
+    let angle = 2.0 * @math.PI * 500.0 * frame.to_double() / 16000.0
     for channel in 0..<2 {
-      let sample = if channel == 0 { value } else { value / 2 }
+      let value = if channel == 0 {
+        12000.0 * @math.sin(angle)
+      } else {
+        6000.0 * @math.cos(angle)
+      }
+      let sample = value.to_int()
       let offset = 44 + frame * 4 + channel * 2
       bytes[offset] = (sample & 255).to_byte()
       bytes[offset + 1] = ((sample >> 8) & 255).to_byte()
@@ -48,6 +52,25 @@ fn main raise {
     center: false,
     log_scale: NaturalLog,
   }
+  // Measure the channels before downmixing for the mono streaming path.
+  let spatial_config = { ..config, win_length: config.n_fft, }
+  let tone_bin = 500 * spatial_config.n_fft / audio.sample_rate
+  let ild = @moonmel.interchannel_level_difference(
+    audio,
+    0,
+    1,
+    config=spatial_config,
+  ).unwrap()
+  let ipd = @moonmel.interchannel_phase_difference(
+    audio,
+    0,
+    1,
+    config=spatial_config,
+  ).unwrap()
+  let ild_db = ild.at(tone_bin, ild.n_cols / 2)
+  let ipd_rad = ipd.at(tone_bin, ipd.n_cols / 2)
+  assert_true((ild_db - 6.0206).abs() < 0.01)
+  assert_true((ipd_rad + @math.PI / 2.0).abs() < 0.001)
   let mono = audio.to_mono()
   let extractor = @moonmel.create_streaming_extractor(config~).unwrap()
   let batches : Array[@moonmel.FeatureMatrix] = []
@@ -72,6 +95,9 @@ fn main raise {
   let normalized = @moonmel.cmvn(features).unwrap()
   println(
     "WAV: \{audio.num_channels()} channels, \{audio.length()} samples/channel at \{audio.sample_rate} Hz",
+  )
+  println(
+    "500 Hz, left relative to right: ILD \{ild_db} dB, IPD \{ipd_rad} rad",
   )
   println(
     "Streaming/offline MFCC agree: \{features.n_rows} x \{features.n_cols}",

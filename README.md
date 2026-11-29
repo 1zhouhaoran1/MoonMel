@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/banner.png" alt="MoonMel — Audio Into Features" width="960" /></p>
-<p align="center"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-b63a25?style=flat-square" /> <img alt="MoonBit 0.10.16+" src="https://img.shields.io/badge/moonc-0.10.16+-24211d?style=flat-square" /> <img alt="Targets" src="https://img.shields.io/badge/targets-JS%20%7C%20WASM%20%7C%20Native-24211d?style=flat-square" /></p>
+<p align="center"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-b63a25?style=flat-square" /> <img alt="MoonBit 1.0.0-rc1+" src="https://img.shields.io/badge/moonc-1.0.0--rc1+-24211d?style=flat-square" /> <img alt="Targets" src="https://img.shields.io/badge/targets-JS%20%7C%20WASM%20%7C%20Native-24211d?style=flat-square" /></p>
 <p align="center">Pure MoonBit audio feature extraction with reusable STFT, Mel, Log-Mel and MFCC stages.</p>
 <p align="center"><a href="README_zh.md">中文</a> · <a href="https://1zhouhaoran1.github.io/MoonMel/">Live demo</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="#run-from-source">Run</a> · <a href="docs/en/API_SPECIFICATION.md">API</a> · <a href="docs/en/ARCHITECTURE.md">Architecture</a> · <a href="docs/en/HEALTH.md">Health report</a></p>
 
 ## Run from source
 
-Install [MoonBit](https://www.moonbitlang.com/download/) with `moonc >= 0.10.16`. Node.js 22.12+ or 24+ and pnpm 11 are needed only for the browser demo. Install version 0.1.6 from mooncakes.io with `moon add 1zhouhaoran1/moonmel@0.1.6`.
+Install [MoonBit](https://www.moonbitlang.com/download/) with `moonc >= 1.0.0-rc1`. The local benchmark uses Node.js 22.12+ or 24+. The browser demo also needs pnpm 11. Install version 0.1.8 with `moon add 1zhouhaoran1/moonmel@0.1.8`.
 
-Version **0.1.6** combines six increments since 0.1.0, recorded in the [development series](docs/en/DEVELOPMENT_SERIES.md). New APIs below require 0.1.6 or this checkout.
+Version **0.1.8** adds RC1 compatibility to the FFT, Mel projection and streaming improvements in 0.1.7. The [changelog](CHANGELOG.md) records the changes. The channel-preserving WAV, streaming batch and CMVN APIs have been available since 0.1.6.
 
 ```sh
 git clone https://github.com/1zhouhaoran1/MoonMel.git
@@ -65,9 +65,10 @@ For channel-preserving file input, use `decode_wav_multichannel(bytes)`. Streami
 
 ```sh
 moon run examples/streaming --target js
+moon run examples/waveform --target js
 ```
 
-It generates a stereo PCM16 fixture, verifies streamed MFCC against offline MFCC and applies utterance-level CMVN. See [API conventions](docs/en/API_SPECIFICATION.md) for batch-local dB clipping and unpadded tails. Float WAV and WAVE_FORMAT_EXTENSIBLE remain unsupported.
+The streaming example checks ILD and IPD on a stereo PCM16 WAV before downmixing. It verifies streamed MFCC against offline output and applies utterance-level CMVN. The waveform example compares linear and polyphase downsampling and checks 400-point STFT/ISTFT reconstruction error. The [API guide](docs/en/API_SPECIFICATION.md) describes batch-local dB clipping, unpadded tails and supported WAV formats. The new example and fixed-input performance benchmark run from current source. [Development guide](docs/en/DEVELOPMENT.md#local-performance-benchmark)
 
 ## Numerical evidence and limitations
 
@@ -96,7 +97,7 @@ pnpm --dir playground test
 
 [Project CI](.github/workflows/ci.yml) runs check/build/test and the basic example for WASM, WASM-GC, JS and Native, plus a fresh playground build and binding integration tests. CI validates compiler minimum version. A configured workflow is not evidence that a remote run has passed; consult GitHub Actions for that state.
 
-MoonBit 0.10.18 requires MSVC for its Windows Native runtime. Install complete Visual Studio C++ tools and Windows SDK headers/libraries. Run `pwsh -File tools/quality/test-native.ps1` for tests, or add `-Build` for a release build. The helper uses Moon's compiler selection; it no longer forces the incompatible MinGW fallback. See the acceptance record for local and CI results.
+For Windows Native, install Visual Studio C++ Build Tools and the Windows SDK. Run `pwsh -File tools/quality/test-native.ps1` for tests, or add `-Build` for a release build. See the acceptance record for the verified toolchain and example outputs.
 
 Optional independent Python validation, using the prepared project environment:
 
@@ -104,7 +105,7 @@ Optional independent Python validation, using the prepared project environment:
 & A:\DevEnv\Envs\moonmel_py\Scripts\python.exe tools/reference/check_parity.py
 ```
 
-See [Development](docs/en/DEVELOPMENT.md) for a portable `uv` setup, [Acceptance](docs/en/ACCEPTANCE.md) for the nine-item acceptance guide, and [Health](docs/en/HEALTH.md) for reviewed packages and remaining limits. Release: `1zhouhaoran1/moonmel` 0.1.6.
+See [Development](docs/en/DEVELOPMENT.md) for a portable `uv` setup, [Acceptance](docs/en/ACCEPTANCE.md) for the nine-item acceptance guide, and [Health](docs/en/HEALTH.md) for reviewed packages and remaining limits.
 
 ## License
 

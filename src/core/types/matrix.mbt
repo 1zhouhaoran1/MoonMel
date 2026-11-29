@@ -2,11 +2,12 @@
 /// FeatureMatrix stores 2D feature matrices [n_rows][n_cols].
 /// Usually n_rows = feature dimension (n_mels or n_mfcc or n_freq_bins),
 /// and n_cols = number of time frames.
+#derive(Debug)
 pub(all) struct FeatureMatrix {
   data : Array[Array[Double]]
   n_rows : Int32
   n_cols : Int32
-} derive(Debug)
+}
 
 ///|
 /// Create a new FeatureMatrix.

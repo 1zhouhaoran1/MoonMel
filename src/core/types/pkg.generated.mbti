@@ -15,19 +15,21 @@ pub fn validate_samples(Array[Double]) -> Result[Unit, MelError]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct AudioBuffer {
   samples : Array[Double]
   sample_rate : Int32
-} derive(@debug.Debug)
+}
 pub fn AudioBuffer::duration(Self) -> Double
 pub fn AudioBuffer::length(Self) -> Int32
 pub fn AudioBuffer::new(Array[Double], Int32) -> Result[Self, MelError]
 pub fn AudioBuffer::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Complex {
   re : Double
   im : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn Complex::abs(Self) -> Double
 pub fn Complex::abs2(Self) -> Double
 pub fn Complex::add(Self, Self) -> Self
@@ -38,6 +40,7 @@ pub fn Complex::not_equal(Self, Self) -> Bool
 pub fn Complex::sub(Self, Self) -> Self
 pub fn Complex::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct FeatureConfig {
   sample_rate : Int32
   n_fft : Int32
@@ -57,17 +60,18 @@ pub(all) struct FeatureConfig {
   ref_value : Double
   amin : Double
   top_db : Double
-} derive(@debug.Debug)
+}
 pub fn FeatureConfig::default() -> Self
 pub fn FeatureConfig::to_repr(Self) -> @debug.Repr
 pub fn FeatureConfig::validate(Self) -> Result[Unit, MelError]
 pub fn FeatureConfig::whisper() -> Self
 
+#derive(@debug.Debug)
 pub(all) struct FeatureMatrix {
   data : Array[Array[Double]]
   n_rows : Int32
   n_cols : Int32
-} derive(@debug.Debug)
+}
 pub fn FeatureMatrix::at(Self, Int32, Int32) -> Double
 pub fn FeatureMatrix::concat_frames(Array[Self]) -> Result[Self, MelError]
 pub fn FeatureMatrix::flatten(Self) -> Array[Double]
@@ -80,15 +84,17 @@ pub fn FeatureMatrix::transpose(Self) -> Self
 pub fn FeatureMatrix::validate(Self) -> Result[Unit, MelError]
 pub fn FeatureMatrix::zeros(Int32, Int32) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LogScale {
   Db
   NaturalLog
   Log10
-} derive(Eq, @debug.Debug)
+}
 pub fn LogScale::equal(Self, Self) -> Bool
 pub fn LogScale::not_equal(Self, Self) -> Bool
 pub fn LogScale::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MelError {
   EmptyAudio
   InvalidSampleRate(Int32)
@@ -98,7 +104,7 @@ pub(all) enum MelError {
   InvalidFrequencyRange(Double, Double)
   DimensionMismatch(String)
   WavParseError(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn MelError::equal(Self, Self) -> Bool
 pub fn MelError::not_equal(Self, Self) -> Bool
 pub fn MelError::output(Self, &Logger) -> Unit
@@ -106,26 +112,29 @@ pub fn MelError::to_repr(Self) -> @debug.Repr
 pub fn MelError::to_string(Self) -> String
 pub impl Show for MelError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MelNorm {
   Slaney
   None
-} derive(Eq, @debug.Debug)
+}
 pub fn MelNorm::equal(Self, Self) -> Bool
 pub fn MelNorm::not_equal(Self, Self) -> Bool
 pub fn MelNorm::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MelScale {
   Slaney
   Htk
-} derive(Eq, @debug.Debug)
+}
 pub fn MelScale::equal(Self, Self) -> Bool
 pub fn MelScale::not_equal(Self, Self) -> Bool
 pub fn MelScale::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct MultiChannelAudioBuffer {
   channels : Array[Array[Double]]
   sample_rate : Int32
-} derive(@debug.Debug)
+}
 pub fn MultiChannelAudioBuffer::channel(Self, Int32) -> Result[AudioBuffer, MelError]
 pub fn MultiChannelAudioBuffer::duration(Self) -> Double
 pub fn MultiChannelAudioBuffer::length(Self) -> Int32
@@ -134,13 +143,14 @@ pub fn MultiChannelAudioBuffer::num_channels(Self) -> Int32
 pub fn MultiChannelAudioBuffer::to_mono(Self) -> AudioBuffer
 pub fn MultiChannelAudioBuffer::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WindowType {
   PeriodicHann
   SymmetricHann
   Hamming
   Blackman
   Rectangular
-} derive(Eq, @debug.Debug)
+}
 pub fn WindowType::equal(Self, Self) -> Bool
 pub fn WindowType::not_equal(Self, Self) -> Bool
 pub fn WindowType::to_repr(Self) -> @debug.Repr

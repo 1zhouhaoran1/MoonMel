@@ -22,20 +22,22 @@ pub fn super_flux(@types.FeatureMatrix, Int32) -> Array[Double]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct OnsetConfig {
   mode : OnsetMethod
   normalize : Bool
-} derive(Eq, @debug.Debug)
+}
 pub fn OnsetConfig::default() -> Self
 pub fn OnsetConfig::equal(Self, Self) -> Bool
 pub fn OnsetConfig::not_equal(Self, Self) -> Bool
 pub fn OnsetConfig::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OnsetMethod {
   SpectralFlux
   SuperFlux(Int32)
   Energy
-} derive(Eq, @debug.Debug)
+}
 pub fn OnsetMethod::equal(Self, Self) -> Bool
 pub fn OnsetMethod::not_equal(Self, Self) -> Bool
 pub fn OnsetMethod::to_repr(Self) -> @debug.Repr

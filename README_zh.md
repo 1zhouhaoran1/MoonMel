@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/banner.png" alt="MoonMel — Audio Into Features" width="960" /></p>
-<p align="center"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-b63a25?style=flat-square" /> <img alt="MoonBit 0.10.16+" src="https://img.shields.io/badge/moonc-0.10.16+-24211d?style=flat-square" /> <img alt="编译目标" src="https://img.shields.io/badge/targets-JS%20%7C%20WASM%20%7C%20Native-24211d?style=flat-square" /></p>
+<p align="center"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-b63a25?style=flat-square" /> <img alt="MoonBit 1.0.0-rc1+" src="https://img.shields.io/badge/moonc-1.0.0--rc1+-24211d?style=flat-square" /> <img alt="编译目标" src="https://img.shields.io/badge/targets-JS%20%7C%20WASM%20%7C%20Native-24211d?style=flat-square" /></p>
 <p align="center">纯 MoonBit 音频特征引擎，复用 STFT、Mel、Log-Mel 与 MFCC 流水线。</p>
 <p align="center"><a href="README.md">English</a> · <a href="https://1zhouhaoran1.github.io/MoonMel/">在线演示</a> · <a href="CHANGELOG_zh.md">更新日志</a> · <a href="#从源码运行">运行</a> · <a href="docs/zh/API_SPECIFICATION.md">API</a> · <a href="docs/zh/ARCHITECTURE.md">架构</a> · <a href="docs/zh/HEALTH.md">健康报告</a></p>
 
 ## 从源码运行
 
-安装 [MoonBit](https://www.moonbitlang.com/download/)，要求 `moonc >= 0.10.16`。浏览器演示另需 Node.js 22.12+ 或 24+、pnpm 11。使用 `moon add 1zhouhaoran1/moonmel@0.1.6` 从 mooncakes.io 安装 0.1.6。
+安装 [MoonBit](https://www.moonbitlang.com/download/)，要求 `moonc >= 1.0.0-rc1`。本机基准需要 Node.js 22.12+ 或 24+，浏览器演示还需 pnpm 11。使用 `moon add 1zhouhaoran1/moonmel@0.1.8` 安装 0.1.8。
 
-**0.1.6** 合并了 0.1.0 后的六轮增量，见[开发记录](docs/zh/DEVELOPMENT_SERIES.md)。下述新增 API 需要 0.1.6 或本仓库源码。
+**0.1.8** 在 0.1.7 的 FFT、Mel 投影及流式优化基础上完成 RC1 适配。详见[更新日志](CHANGELOG_zh.md)。保留声道的 WAV 解码、流式批次和 CMVN 接口自 0.1.6 起可用。
 
 ```sh
 git clone https://github.com/1zhouhaoran1/MoonMel.git
@@ -65,9 +65,10 @@ println(result.mfcc.n_cols)
 
 ```sh
 moon run examples/streaming --target js
+moon run examples/waveform --target js
 ```
 
-示例自行生成双声道 PCM16 音频，断言流式与离线 MFCC 数值一致，再执行整段 CMVN。[API 约定](docs/zh/API_SPECIFICATION.md)说明每批 dB 截断及未补齐尾帧的边界；浮点 WAV 和 WAVE_FORMAT_EXTENSIBLE 暂不支持。
+流式示例用同一段双声道 PCM16 WAV 检查 ILD／IPD，再下混，断言流式与离线 MFCC 数值一致并执行整段 CMVN。波形示例对照线性与多相降采样，并检查 400 点 STFT／ISTFT 的重建误差。每批 dB 截断、未补齐尾帧和 WAV 格式约定见 [API 手册](docs/zh/API_SPECIFICATION.md)。新增示例与固定输入性能基准可从当前源码运行，命令见[开发指南](docs/zh/DEVELOPMENT.md#本机性能基准)。
 
 ## 数值证据与边界
 
@@ -96,7 +97,7 @@ pnpm --dir playground test
 
 [CI 工作流](.github/workflows/ci.yml) 覆盖 WASM、WASM-GC、JS、Native 的检查、构建、测试与基本示例，另构建演示页并验证浏览器绑定。配置文件存在不等于远端运行通过，实际状态以 GitHub Actions 为准。
 
-MoonBit 0.10.18 的 Windows Native 运行时要求 MSVC。安装完整的 Visual Studio C++ 工具和 Windows SDK 头文件/库后，运行 `pwsh -File tools/quality/test-native.ps1` 测试，添加 `-Build` 进行发行构建。脚本使用 Moon 的编译器选择机制，不再强制不兼容的 MinGW 回退。本地与 CI 结果见验收记录。
+在 Windows 上运行 Native 目标前，安装 Visual Studio C++ Build Tools 和 Windows SDK。运行 `pwsh -File tools/quality/test-native.ps1` 测试，添加 `-Build` 进行发行构建。验证用工具链与示例输出见验收记录。
 
 独立 Python 验证可使用项目已准备环境：
 
@@ -104,7 +105,7 @@ MoonBit 0.10.18 的 Windows Native 运行时要求 MSVC。安装完整的 Visual
 & A:\DevEnv\Envs\moonmel_py\Scripts\python.exe tools/reference/check_parity.py
 ```
 
-[开发指南](docs/zh/DEVELOPMENT.md) 提供可移植 uv 设置，[验收清单](docs/zh/ACCEPTANCE.md) 对应九项指南，[健康报告](docs/zh/HEALTH.md) 列出审查范围和剩余限制。本次发行模块为 `1zhouhaoran1/moonmel` 0.1.6。
+[开发指南](docs/zh/DEVELOPMENT.md) 提供可移植 uv 设置，[验收清单](docs/zh/ACCEPTANCE.md) 对应九项指南，[健康报告](docs/zh/HEALTH.md) 列出审查范围和剩余限制。
 
 ## 许可证
 

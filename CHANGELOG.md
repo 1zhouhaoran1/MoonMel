@@ -2,6 +2,20 @@
 
 [中文](CHANGELOG_zh.md)
 
+## [0.1.8] - 2026-11-29
+
+- Require MoonBit 1.0.0-rc1 or later and pin the verified compiler build in CI and GitHub Pages.
+- Migrate trait derives and browser export declarations to RC1 syntax while retaining the public API and existing JavaScript/Wasm export names.
+- Adapt JavaScript arrays and WAV `Uint8Array` inputs at the FFI boundary so the published browser demo keeps its existing inputs on RC1.
+- Update the November acceptance checks and use an isolated MoonMel SDK for local builds.
+
+## [0.1.7] - 2026-11-28
+
+- Reuse arbitrary-length FFT convolution coefficients and scratch buffers across STFT, ISTFT and streaming frames while preserving the transform APIs and frequency grid.
+- Reduce repeated Mel weight scans, skip the DCT basis for empty MFCC batches and avoid buffering unused streaming samples across large hop gaps.
+- Verify stereo ILD/IPD in the streaming example. Add a waveform example for polyphase downsampling and 400-point FFT reconstruction.
+- Add a fixed-input performance benchmark and refresh proposal WAV coverage, examples and CI evidence.
+
 ## [0.1.6] - 2026-10-30
 
 This release combines six development increments since 0.1.0. Versions 0.1.1–0.1.5 were internal milestones, not separate published releases. See the [development record](docs/en/DEVELOPMENT_SERIES.md) for validation and boundaries.

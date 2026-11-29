@@ -1,76 +1,39 @@
-# Hackathon acceptance check
+# November hackathon acceptance checks
 
-[中文](../zh/ACCEPTANCE.md)
+[中文](../zh/ACCEPTANCE.md) · [October acceptance record](https://github.com/1zhouhaoran1/MoonMel/blob/v0.1.6/docs/en/ACCEPTANCE.md)
 
-Checked on 2026-10-30 against source baseline `74b10bdf5ae88392ab2175193df97f778cc4e06d`. The repository identity and module namespace are `1zhouhaoran1`.
+This record covers 0.1.8 and the engineering checks run on 2026-11-29. The GitHub repository and Mooncakes module are owned by `1zhouhaoran1`. The organizers use the GitHub snapshot on November 30 at 23:59 Beijing time.
 
-This record checks engineering evidence against the nine supplied requirements; it does not replace the organizer's review or acceptance decision. Local results include the 0.10.18 formatting migration, Native repair and [0.1.6 increments](DEVELOPMENT_SERIES.md) after the baseline; remote evidence applies only to the baseline. This audit preceded the 0.1.6 release. Publication status is tracked by its GitHub Release; no application form was submitted.
-
-## Nine requirements
-
-| Requirement | Evidence checked | Conclusion |
-| --- | --- | --- |
-| 1. MoonBit primary implementation, moonc >= 0.10.16 | Algorithms/facade/CLI in MoonBit; local `moonc v0.10.18+6c83a7f62`, `moon 0.1.20261028`, isolated SDK `A:/DevEnv/SDKs/MoonBit/latest-20261030`; current-commit CI uses 0.10.18 too | Meets requirement; actually checked on the requested 0.10.18 |
-| 2. Public GitHub, clear commits | GitHub API confirms public/main/MIT; current author and committer are 1zhouhaoran1; conventional functional/fix/documentation commits | Meets requirement |
-| 3. Clear structure and implemented core | Architecture namespace matching repaired: 34 local packages, 88 internal imports, no cycles/upward dependencies; local four-target checks and baseline four-target CI pass | Meets within declared implementation/validation limits |
-| 4. Reproducible README | Bilingual goals, installation, calls and expected shapes; basic example and independent Mooncakes consumer actually run | Meets, subject to the Windows Native environment requirement below |
-| 5. CI checks/builds/tests | Current-commit four-target check/build/test/example, plus playground build and binding tests | Meets; current-commit remote evidence exists |
-| 6. Runnable example | Basic example runs locally on WASM/WASM-GC/JS/Native; published-package consumer also runs | Meets |
-| 7. Core-path tests | Locally 159 each on WASM/WASM-GC/JS, 157 on Windows Native, 11 Node (six binding, five architecture); baseline CI has 147/145 and five binding tests; malformed inputs, WAV, framing, FFT, Mel/MFCC and extension regressions | Core-path evidence exists; no exhaustive-input or advanced-standard certification claim |
-| 8. Published on mooncakes.io | Registry lists 1zhouhaoran1/moonmel 0.1.0; a new consumer refreshes metadata, resolves/installs and runs its public API | Meets; no republication needed |
-| 9. OSI license and reference notices | MIT LICENSE/metadata, bilingual notices, complete Manrope OFL text and distribution copy exist | Materials present; repository-material inspection, not legal certification |
-
-## Current-commit remote evidence
-
-[Project CI 41029437824](https://github.com/1zhouhaoran1/MoonMel/actions/runs/41029437824) passes on the source baseline above. Logs explicitly show `moonc v0.10.18+6c83a7f62 (2026-10-28)`: 147 tests each on WASM/WASM-GC/JS, 145 Native tests and five binding tests pass. Native excludes two browser-only package tests.
-
-[Pages deployment 41029437856](https://github.com/1zhouhaoran1/MoonMel/actions/runs/41029437856) passes for the same commit. The [public demo](https://1zhouhaoran1.github.io/MoonMel/) and [Mooncakes page](https://mooncakes.io/docs/1zhouhaoran1/moonmel) both return HTTP 200 during this check; accessibility alone is not a rerun of every browser interaction.
-
-CI currently downloads an available toolchain and gates the minimum at 0.10.16. It does not pin future runs to 0.10.18. Current logs prove the baseline passed on 0.10.18, not that every future run will use that version.
-
-## Local reproduction
-
-| Check | Result |
+| Requirement | Reproducible evidence |
 | --- | --- |
-| `moon check --target <wasm/wasm-gc/js> --deny-warn` | All three pass without warnings |
-| `moon build --target <wasm/wasm-gc/js> --release` | All three pass |
-| `moon test --target <wasm/wasm-gc/js> --deny-warn` | 159/159 each |
-| Basic example on WASM/WASM-GC/JS | All report STFT 513×63, Mel 80×63, Log-Mel 80×63, MFCC 13×63 |
-| `pnpm --dir playground install --frozen-lockfile` | Pass |
-| `pnpm --dir playground run build --base /MoonMel/` | Fresh MoonBit bindings and production build pass |
-| `pnpm --dir playground test` | 11/11 pass: six binding and five architecture cases |
-| Independent consumer of `1zhouhaoran1/moonmel@0.1.0` | Check/run pass on 0.10.18 with output-shape assertions |
-| `moon check --target native --deny-warn` | Pass without warnings |
-| `pwsh -File tools/quality/test-native.ps1 -Build` | Windows MSVC Native release build passes |
-| `moon test --target native --deny-warn` | Local Native: 157/157 pass; the repair-stage helper run passed 145/145 earlier |
-| `moon run examples/basic --target native` | Same output shapes as the other three targets |
-| `moon fmt --check` | Pass after the 0.10.18 formatting migration |
-| Streaming example on WASM/WASM-GC/JS/Native | All pass: stereo WAV→streaming MFCC agrees numerically with offline 13×17, then CMVN |
+| 1. MoonBit implementation and moonc ≥ 1.0.0-rc1 | The DSP, facade, CLI and examples are written in MoonBit. The checked local compiler and CI pin are `v1.0.0-rc1+3c0520448` with `moon 0.1.20261126`. |
+| 2. Public GitHub and clear history | The [repository](https://github.com/1zhouhaoran1/MoonMel) is public. The default branch is `main`, and releases use the `1zhouhaoran1` account. |
+| 3. Clear source structure and working core | The architecture check covers 35 packages and 89 internal imports across DSP, features, analysis, facade and web bindings. |
+| 4. Reproducible README | The [README](../../README.md) provides source and package installation, examples and expected results. See the [development guide](DEVELOPMENT.md) for setup and benchmarks. |
+| 5. CI checks, builds and tests | [Project CI](../../.github/workflows/ci.yml) runs four targets and checks the web bindings. See the [workflow runs](https://github.com/1zhouhaoran1/MoonMel/actions/workflows/ci.yml) for the commit under review. |
+| 6. Runnable example | `basic` emits core matrix shapes. `streaming` checks stereo relationships and incremental MFCC on one WAV. `waveform` checks downsampling and reconstruction. |
+| 7. Core-path tests | With RC1, all four targets pass strict checks, release builds and the three examples locally. JS/WASM/WASM-GC pass 160 tests each, Windows Native passes 158, and Node passes 12. All eight librosa comparison cases pass. |
+| 8. Mooncakes publication | [Package 0.1.8](https://mooncakes.io/docs/1zhouhaoran1/moonmel@0.1.8), installable with `moon add 1zhouhaoran1/moonmel@0.1.8`. |
+| 9. OSI license and source notices | [MIT](../../LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md) ship with the module. The self-hosted font [OFL](../licenses/Manrope-OFL.txt) also ships with the site. |
 
-The independent consumer, artifacts and new numerical output are under ignored `_build/acceptance-20261030/`. The previous formatting migration normalized 62 source/interface files without logic changes. This series also adds functionality; the complete diff is no longer formatting-only. New CMVN has analytic regressions, not coverage in the original eight-case librosa report.
+## Minimal reproduction
 
-## Local issues and boundaries
+Install RC1 or later using the [official MoonBit instructions](https://www.moonbitlang.com/download/). On Windows, `. ./tools/dev/activate.ps1` selects the project's isolated SDK when available.
 
-- **Windows Native toolchain**: The 0.10.18 runtime requires MSVC on Windows. The existing Visual Studio C++ tools and Windows SDK were repaired through Microsoft's installer. Standard C headers come from the SDK's UCRT; absence of `stdio.h` in the VC include directory alone does not establish a broken installation. The Native helper now delegates compiler selection to Moon, removes the incompatible MinGW fallback and preserves explicit caller settings. Local Windows Native check, release build, 145 tests and example execution actually pass. MoonBit SDK sources were not modified.
-- **Python reference environment**: NumPy/SciPy/librosa metadata existed but module files were incomplete. Reinstallation uses uv and the repository requirements in the dedicated environment. Actual numerical rerun evidence is recorded below.
-- **Formatting migration**: Type/optional-parameter spelling and layout are normalized for 0.10.18; `moon fmt --check` passes. All four targets' checks/builds/tests/examples, playground build/binding tests and eight numerical cases pass after migration.
-
-## Numerical rerun
-
-After repairing the dedicated environment, the current JS bindings were rebuilt with 0.10.18 and the checker was actually rerun:
-
-```powershell
-& A:/DevEnv/Envs/moonmel_py/Scripts/python.exe tools/reference/check_parity.py --output _build/acceptance-20261030/parity-0.1.6.json
+```sh
+moonc -v
+node tools/quality/check-toolchain.mjs
+node tools/quality/check-architecture.mjs
+moon check --target js --deny-warn
+moon build --target js --release
+moon test --target js --deny-warn
+moon run examples/basic --target js
+moon run examples/streaming --target js
+moon run examples/waveform --target js
 ```
 
-All eight cases pass against NumPy 2.5.3, SciPy 1.18.1 and librosa 1.0.0: tone, silence, noise, short window, 400-point FFT, odd FFT, magnitude spectrum and a single sample. Scope is all Mel/Log-Mel/MFCC cells and up to 64 indexed STFT bins per frame, with `atol=rtol=1e-7` and maximum absolute error about `2.3e-12`. This does not certify the whole library or advanced algorithms. Librosa warns that the single-sample case has an FFT larger than the signal; it still passes under explicit reflect padding.
+Use `wasm`, `wasm-gc` or `native` in place of `js` to check the other targets. Windows Native uses Visual Studio C++ Build Tools and the Windows SDK.
 
-## Judge walkthrough
+The basic example reports STFT 513×63, Mel 80×63, Log-Mel 80×63 and MFCC 13×63. The streaming example checks approximately +6.02 dB ILD and −π/2 IPD, then compares the 13×17 streamed and offline MFCC matrices. The waveform example measures about 66 dB less 11 kHz alias amplitude with polyphase than linear resampling in the 48→16 kHz case, and roughly 4.7e-14 maximum sample error for the 400-point STFT/ISTFT round trip.
 
-1. Show the 0.10.18 compiler output and run the basic example.
-2. Open current-commit CI and show all four targets plus playground binding checks.
-3. Show the Mooncakes page and independent installed-package invocation.
-4. Open the demo, select sweep/sine and a 400-point FFT, upload PCM WAV, change parameters and export matrices.
-5. Explain the pinned ecosystem/source comparisons and boundaries for incremental processing, frame synthesis, antialias resampling and multichannel analysis.
-
-Do not call generated JS WASM, per-case parity whole-library certification, or local timing a competitor benchmark. Advanced-algorithm and real-downstream-adoption limits in the proposal remain in force.
+The [browser demo](https://1zhouhaoran1.github.io/MoonMel/) runs generated JavaScript in a Worker. The eight reference cases cover the core numerical pipeline, with maximum absolute error about 2.3e-12. The [proposal](PROPOSAL.md) describes the project scope and algorithm limits.

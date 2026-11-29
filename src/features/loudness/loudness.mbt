@@ -1,20 +1,22 @@
 ///|
 /// Biquad second-order IIR filter coefficients.
+#derive(Debug)
 pub(all) struct BiquadCoeffs {
   b0 : Double
   b1 : Double
   b2 : Double
   a1 : Double
   a2 : Double
-} derive(Debug)
+}
 
 ///|
 /// Direct Form II Transposed Biquad Filter state.
+#derive(Debug)
 pub(all) struct BiquadFilter {
   coeffs : BiquadCoeffs
   mut d1 : Double
   mut d2 : Double
-} derive(Debug)
+}
 
 ///|
 /// Create a new Biquad filter instance.
@@ -125,13 +127,14 @@ pub fn apply_k_weighting(
 
 ///|
 /// Comprehensive ITU-R BS.1770-4 / EBU R128 Loudness Result.
+#derive(Debug)
 pub(all) struct LoudnessResult {
   integrated : Double
   loudness_range : Double
   momentary_max : Double
   short_term_max : Double
   true_peak : Double
-} derive(Debug)
+}
 
 ///|
 /// Calculate empirical percentile from sorted array (0.0 to 100.0).

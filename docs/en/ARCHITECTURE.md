@@ -41,7 +41,7 @@ Arrows indicate data/API provision toward consumers. The machine-checked depende
 
 `AnalysisResult` contains STFT, filterbank, Mel, Log-Mel and MFCC. Standalone feature calls remain compatible. Matrix-taking `mel.apply_filterbank`, `mel.mel_from_spectrogram`, `mfcc.log_mel_from_mel` and `mfcc.mfcc_from_log_mel` permit reuse without a second STFT. The DCT basis is computed once per matrix rather than once per frame.
 
-`framing.window_frame` puts a short window at `(n_fft - win_length) / 2` in a complete FFT frame and reads samples at that same offset. Offline and streaming framing share this implementation. STFT reuses real/imaginary buffers; arbitrary lengths dispatch to Bluestein and allocate its temporary arrays. The raw radix-2 kernel has strict power-of-two and buffer-length preconditions.
+`framing.window_frame` puts a short window at `(n_fft - win_length) / 2` in a complete FFT frame and reads samples at that same offset. Offline and streaming framing share this implementation. STFT and ISTFT each create one workspace for all their frames. Bluestein precomputes its convolution coefficients and reuses its scratch buffers. The raw radix-2 kernel requires a power-of-two size and buffers long enough for that size.
 
 ## Matrix ownership and errors
 
@@ -51,7 +51,7 @@ WAV parsing checks the declared RIFF container and each payload before indexing;
 
 ## Streaming semantics
 
-Streaming analyzes left-aligned complete FFT frames and ignores `config.center`; it does not synthesize offline reflection boundaries or flush an incomplete tail. A buffer cursor preserves gaps for `hop_length > n_fft`. FFT/window/filterbank storage is reused, but output matrices, buffer growth/compaction and Bluestein transforms allocate. MFCC log options and DCT normalization are honored. Decibel `top_db` clipping is relative to each emitted matrix, so independently emitted batches are not globally normalized like a single offline matrix.
+Streaming analyzes left-aligned complete FFT frames, ignores `config.center` and retains incomplete tails. It counts gaps for `hop_length > n_fft` and skips samples that fall inside them. Real and imaginary FFT buffers, window data and the filterbank are reused across batches. Bluestein scratch is reused within each batch. Output matrices and buffer growth or compaction still allocate. MFCC follows the configured log scale, reference and DCT normalization. Decibel `top_db` clipping applies to each emitted matrix.
 
 ## Browser architecture
 

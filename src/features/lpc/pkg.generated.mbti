@@ -24,11 +24,12 @@ pub fn lpcc_features(Array[Double], Int32, Int32, Int32, Int32) -> Result[@types
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct LpcResult {
   coeffs : Array[Double]
   reflection : Array[Double]
   prediction_error : Double
-} derive(@debug.Debug)
+}
 pub fn LpcResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases

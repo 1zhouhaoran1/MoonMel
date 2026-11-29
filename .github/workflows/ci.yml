@@ -23,7 +23,7 @@ jobs:
       - name: Install MoonBit
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-moonbit.sh
-          bash /tmp/install-moonbit.sh
+          bash /tmp/install-moonbit.sh '1.0.0-rc1+3c0520448'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@v5
         with:
@@ -38,7 +38,7 @@ jobs:
         if: matrix.target == 'js'
         run: |
           moon fmt --check
-          node --test tools/quality/check-architecture.test.mjs
+          node --test tools/quality/check-architecture.test.mjs tools/quality/check-toolchain.test.mjs
       - name: Build
         run: moon build --target ${{ matrix.target }} --release
       - name: Test
@@ -47,6 +47,7 @@ jobs:
         run: |
           moon run examples/basic --target ${{ matrix.target }}
           moon run examples/streaming --target ${{ matrix.target }}
+          moon run examples/waveform --target ${{ matrix.target }}
 
   playground:
     runs-on: ubuntu-latest
@@ -55,7 +56,7 @@ jobs:
       - name: Install MoonBit
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-moonbit.sh
-          bash /tmp/install-moonbit.sh
+          bash /tmp/install-moonbit.sh '1.0.0-rc1+3c0520448'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@v5
         with:

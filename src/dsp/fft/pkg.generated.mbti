@@ -35,6 +35,11 @@ pub fn transform_in_place(Array[Double], Array[Double], Int32, Bool) -> Result[U
 // Errors
 
 // Types and methods
+pub struct TransformWorkspace {
+  // private fields
+}
+pub fn TransformWorkspace::apply(Self, Array[Double], Array[Double], Bool) -> Result[Unit, @types.MelError]
+pub fn TransformWorkspace::new(Int32) -> Result[Self, @types.MelError]
 
 // Type aliases
 

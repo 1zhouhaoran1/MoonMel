@@ -9,24 +9,3 @@ import {
   "1zhouhaoran1/moonmel/src/facade",
   "moonbitlang/core/json",
 }
-
-options(
-  link: {
-    "js": {
-      "exports": [
-        "process_audio",
-        "process_audio_config",
-        "process_wav_bytes",
-        "decode_wav_audio",
-      ],
-    },
-    "wasm": {
-      "exports": [
-        "process_audio",
-        "process_audio_config",
-        "process_wav_bytes",
-        "decode_wav_audio",
-      ],
-    },
-  },
-)

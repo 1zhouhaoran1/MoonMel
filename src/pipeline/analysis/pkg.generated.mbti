@@ -12,13 +12,14 @@ pub fn analyze(Array[Double], @types.FeatureConfig) -> Result[AnalysisResult, @t
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct AnalysisResult {
   stft : @types.FeatureMatrix
   filterbank : @types.FeatureMatrix
   mel : @types.FeatureMatrix
   log_mel : @types.FeatureMatrix
   mfcc : @types.FeatureMatrix
-} derive(@debug.Debug)
+}
 pub fn AnalysisResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases

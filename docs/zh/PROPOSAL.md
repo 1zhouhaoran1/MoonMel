@@ -22,7 +22,7 @@ MoonMel 是面向 MoonBit 的音频分析库。基础部分提供 PCM WAV 解码
 - **增量提取与状态管理**：`StreamingExtractor` 提供 push、就绪帧查询、Mel/MFCC 消费和 reset；保留跨块样本、重叠窗口及大步长间隔，预计算窗和滤波器组，复用 FFT 缓冲。输出矩阵与部分路径仍会分配，不承诺零 GC 或硬实时；
 - **保留相位的帧级分析与重建**：提供复数 STFT、ISTFT 和逐帧重叠相加，支持 Radix-2 与 Bluestein 任意长度变换；在此基础上提供相位声码器、变速与变调。可从特征分析延伸到波形变换，重建依赖窗口、步长和有效覆盖条件，不承诺任意配置无损；
 - **抗混叠重采样**：在线性插值之外实现窗化 sinc、有理倍率多相 FIR 和指定输出长度路径，下采样时按倍率调整低通截止及滤波范围。当前接口处理整段数组，不是有状态跨块重采样器，也不宣称与 SciPy 默认滤波器等价；
-- **多声道及幅相关系分析**：除算术下混外，提供逐声道 STFT/Mel/MFCC、以功率比计算的 ILD 和基于复数互谱计算的 IPD，保留声道间可分析关系；不将这些特征直接解释为声源方位、距离或完整波束形成系统。
+- **多声道及幅相关系分析**：`decode_wav_multichannel` 保留整数 PCM WAV 的原始声道顺序；提供逐声道 STFT/Mel/MFCC、以功率比计算的 ILD 和基于复数互谱计算的 IPD。空间定位与波束形成超出本项目范围。
 
 仓库还包含 Chroma、直接 CQT、HPSS、LPC/LPCC、YIN、共振峰、起音/节奏、谱对比及响度等扩展。它们作为已有模块公开，但本次独立范围说明不依赖算法数量，也不将其单元测试等同于完整外部认证。
 
@@ -52,13 +52,13 @@ FFT/Bluestein、STFT/ISTFT、Mel、DCT-II、窗化 sinc、多相滤波和相位�
 | 重采样 | 音频特征包提供线性插值；另有独立 FIR/IIR 滤波设计 | [重采样源码](../../src/dsp/resample/resample.mbt)集成下采样低通、窗化 sinc 和多相分数相位处理；[测试](../../src/dsp/resample/resample_test.mbt)覆盖 48 kHz/16 kHz 正弦及长度，[回归](../../src/dsp/resample/regression_test.mbt)检查分数相位 |
 | 多声道分析 | WAV 保留交错声道并支持下混；所核查音频特征包未提供对应 ILD/IPD 接口 | [多声道源码](../../src/features/multichannel/multichannel.mbt)保留逐声道特征并计算功率比、复数互谱相位；[测试](../../src/features/multichannel/multichannel_test.mbt)及[回归](../../src/features/multichannel/regression_test.mbt)覆盖同相、静音、幅度比及异常元数据 |
 
-这些差异描述现成接口及执行状态，不表示对方库不能通过进一步开发组合出相似功能。对方已有通用 FFT、滤波设计、Welch 功率谱和小波模块，WAV 支持的编码/位深也比本项目更广；MoonMel 当前 WAV 仅解码 8/16 位 PCM，不把容器解码作为优势。
+这些差异基于固定提交所提供的接口。对照库另有通用 FFT、滤波设计、Welch 功率谱、小波及浮点 WAV 支持。MoonMel 解码 8／16／24／32 位整数 PCM WAV，提供算术下混和保留声道两种入口。
 
 ## 适用边界与已有证据
 
-- **可复现工程验证**：源码提交 `457f9bf78904bc4b45d67c5c41e8aeae0883111c` 的 [CI 记录](https://github.com/1zhouhaoran1/MoonMel/actions/runs/39132207959)包含 WASM、WASM-GC、JS 各 147 项测试，Native 145 项测试及 5 项浏览器绑定测试，均通过；Native 排除两个浏览器绑定包内测试。测试数量说明当前工程验证范围，不作为独立性的证明；
+- **可复现工程验证**：已发布的 `v0.1.6` 对应提交 `b49eb6d`，四个目标和浏览器任务均通过，发布包可从 Mooncakes 安装。当前源码在同一 CI 流程中增加了波形示例。[发行 CI](https://github.com/1zhouhaoran1/MoonMel/actions/runs/41048840749) · [Mooncakes](https://mooncakes.io/docs/1zhouhaoran1/moonmel)
 - **限定数值对齐**：[八组报告](../../tools/reference/parity_report.json)由[检查脚本](../../tools/reference/check_parity.py)生成，对齐周期 Hann、reflect、float64 Slaney 及正交 DCT-II；比较全部 Mel/Log-Mel/MFCC 单元及每帧最多 64 个明确索引的 STFT 频点，`atol=rtol=1e-7`，已记录最大绝对误差约 `2.3e-12`。该报告不覆盖流式、效果、多声道或重采样的完整外部对照；
-- **直接运行与展示**：`moon run examples/basic --target js` 输出 `STFT 513×63 / Mel 80×63 / Log-Mel 80×63 / MFCC 13×63`；[在线演示](https://1zhouhaoran1.github.io/MoonMel/)使用 MoonBit 生成的 JS，在 Worker 中分析合成信号或上传的 PCM WAV，支持检查数值及导出。当前网页不演示所有扩展，不将 JS 执行说成 WASM 执行；
+- **直接运行与展示**：`moon run examples/basic --target js` 展示核心矩阵。`moon run examples/streaming --target js` 从同一段双声道 WAV 校验约 `+6.02 dB` 的 ILD 和 `−π/2` 的 IPD，再下混并断言分块 MFCC 与离线结果一致。`moon run examples/waveform --target js` 比较线性和多相降采样，并验证 400 点 STFT／ISTFT 的重建误差。在线演示使用 MoonBit 生成的 JS Worker，支持合成音频、WAV、数值检查及导出。[流式示例](../../examples/streaming/main.mbt) · [波形示例](../../examples/waveform/main.mbt) · [在线演示](https://1zhouhaoran1.github.io/MoonMel/)
 - **仍待补充**：未提供与 `moon-certified` 的直接性能比较、真实独立下游采用或完整高级算法外部认证。流式只输出左对齐完整帧，不自动刷新不足一帧的尾部，不附带时间戳；分批 dB 截断与全局离线截断可能不同，未证明所有随机分块的 MFCC 全矩阵等价；
 - **申报边界**：不承诺固定毫秒延迟、零分配、硬实时、完整 Whisper 前端或广播响度规范合规；模块已发布到 mooncakes.io。源码、示例、接口及测试可独立检查，许可证为 MIT。
 

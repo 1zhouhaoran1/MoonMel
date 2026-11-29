@@ -1,11 +1,12 @@
 ///|
 /// Configuration for Octave Spectral Contrast feature extraction.
+#derive(Debug)
 pub(all) struct ContrastConfig {
   n_bands : Int32 // Number of frequency octave sub-bands (default 6)
   f_min : Double // Minimum base frequency boundary in Hz (default 200.0)
   quantile : Double // Quantile fraction for valley and peak (default 0.02)
   linear : Bool // Output peak-minus-valley instead of dB difference
-} derive(Debug)
+}
 
 ///|
 /// Default Spectral Contrast configuration.

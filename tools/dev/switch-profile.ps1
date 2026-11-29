@@ -16,7 +16,7 @@ $targetCred = Join-Path $userHome '.moon\credentials.json'
 Copy-Item -LiteralPath $sourceCred -Destination $targetCred -Force
 
 # 2. Update isolated SDK credentials if present
-$candidateHome = if ($env:MOON_HOME) { $env:MOON_HOME } else { 'A:\DevEnv\SDKs\MoonBit\latest-20261030' }
+$candidateHome = if ($env:MOON_HOME) { $env:MOON_HOME } else { 'A:\DevEnv\SDKs\MoonBit\moonmel-1.0.0-rc1' }
 if (Test-Path -LiteralPath $candidateHome) {
     Copy-Item -LiteralPath $sourceCred -Destination (Join-Path $candidateHome 'credentials.json') -Force
 }

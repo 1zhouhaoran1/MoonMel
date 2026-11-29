@@ -175,6 +175,10 @@ pub fn mfcc_from_log_mel(
   let n_mfcc = config.n_mfcc
   let n_mels = log_mel.n_rows
   let n_frames = log_mel.n_cols
+  let result = @types.FeatureMatrix::zeros(n_mfcc, n_frames)
+  if n_frames == 0 {
+    return Ok(result)
+  }
   let basis = @types.FeatureMatrix::zeros(n_mfcc, n_mels)
   for k in 0..<n_mfcc {
     let weight = if config.norm_ortho {
@@ -194,7 +198,6 @@ pub fn mfcc_from_log_mel(
       basis.set(k, m, weight * @math.cos(angle))
     }
   }
-  let result = @types.FeatureMatrix::zeros(n_mfcc, n_frames)
   for k in 0..<n_mfcc {
     for t in 0..<n_frames {
       let mut sum = 0.0

@@ -1,17 +1,19 @@
 ///|
 /// Onset strength computation method.
+#derive(Eq, Debug)
 pub(all) enum OnsetMethod {
   SpectralFlux
   SuperFlux(Int32) // Frequency filter window size (radius = size / 2)
   Energy
-} derive(Eq, Debug)
+}
 
 ///|
 /// Configuration for onset strength envelope extraction.
+#derive(Eq, Debug)
 pub(all) struct OnsetConfig {
   mode : OnsetMethod
   normalize : Bool // Normalize envelope to [0.0, 1.0]
-} derive(Eq, Debug)
+}
 
 ///|
 /// Default configuration: Spectral flux with normalization.

@@ -1,10 +1,11 @@
 ///|
 /// Result of Levinson-Durbin LPC solver.
+#derive(Debug)
 pub(all) struct LpcResult {
   coeffs : Array[Double] // Linear prediction filter coefficients [a_1, ..., a_order]
   reflection : Array[Double] // Reflection / PARCOR coefficients [k_1, ..., k_order]
   prediction_error : Double // Residual error energy
-} derive(Debug)
+}
 
 ///|
 /// Compute biased autocorrelation sequence up to max_lag.

@@ -14,6 +14,7 @@ pub fn tempogram_from_onset(Array[Double], Int32, Int32, config? : TempoConfig) 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct TempoConfig {
   min_bpm : Double
   max_bpm : Double
@@ -21,15 +22,16 @@ pub(all) struct TempoConfig {
   std_bpm : Double
   win_length : Int32
   hop_length : Int32
-} derive(@debug.Debug)
+}
 pub fn TempoConfig::default() -> Self
 pub fn TempoConfig::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct TempogramResult {
   tempogram : @types.FeatureMatrix
   tempi : Array[Double]
   bpm : Double
-} derive(@debug.Debug)
+}
 pub fn TempogramResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases

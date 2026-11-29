@@ -18,20 +18,22 @@ pub fn yin_frame(Array[Double], Int32, Double, Double, Double) -> (Double, Doubl
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct PitchTrack {
   f0 : Array[Double]
   voiced_prob : Array[Double]
   periods : Array[Double]
-} derive(@debug.Debug)
+}
 pub fn PitchTrack::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct YinConfig {
   f_min : Double
   f_max : Double
   threshold : Double
   frame_length : Int32
   hop_length : Int32
-} derive(@debug.Debug)
+}
 pub fn YinConfig::default() -> Self
 pub fn YinConfig::to_repr(Self) -> @debug.Repr
 

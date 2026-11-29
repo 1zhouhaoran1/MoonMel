@@ -1,9 +1,10 @@
 ///|
 /// AudioBuffer stores single-channel 64-bit float PCM audio samples and metadata.
+#derive(Debug)
 pub(all) struct AudioBuffer {
   samples : Array[Double]
   sample_rate : Int32
-} derive(Debug)
+}
 
 ///|
 /// Create an AudioBuffer with validation.
@@ -38,10 +39,11 @@ pub fn AudioBuffer::duration(self : AudioBuffer) -> Double {
 
 ///|
 /// MultiChannelAudioBuffer stores multi-channel 64-bit float PCM audio samples.
+#derive(Debug)
 pub(all) struct MultiChannelAudioBuffer {
   channels : Array[Array[Double]]
   sample_rate : Int32
-} derive(Debug)
+}
 
 ///|
 /// Create a MultiChannelAudioBuffer with validation.

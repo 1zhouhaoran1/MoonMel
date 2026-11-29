@@ -1,9 +1,10 @@
 ///|
 /// Complex represents a 2D complex number with Double precision.
+#derive(Eq, Debug)
 pub(all) struct Complex {
   re : Double
   im : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Create complex number.

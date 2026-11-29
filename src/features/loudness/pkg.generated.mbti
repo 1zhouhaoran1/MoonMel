@@ -20,33 +20,36 @@ pub fn true_peak_db(Array[Double], Int32) -> Result[Double, @types.MelError]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct BiquadCoeffs {
   b0 : Double
   b1 : Double
   b2 : Double
   a1 : Double
   a2 : Double
-} derive(@debug.Debug)
+}
 pub fn BiquadCoeffs::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct BiquadFilter {
   coeffs : BiquadCoeffs
   mut d1 : Double
   mut d2 : Double
-} derive(@debug.Debug)
+}
 pub fn BiquadFilter::filter_array(Self, Array[Double]) -> Array[Double]
 pub fn BiquadFilter::new(BiquadCoeffs) -> Self
 pub fn BiquadFilter::process_sample(Self, Double) -> Double
 pub fn BiquadFilter::reset(Self) -> Unit
 pub fn BiquadFilter::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct LoudnessResult {
   integrated : Double
   loudness_range : Double
   momentary_max : Double
   short_term_max : Double
   true_peak : Double
-} derive(@debug.Debug)
+}
 pub fn LoudnessResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases

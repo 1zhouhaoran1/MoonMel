@@ -1,11 +1,12 @@
 ///|
 /// Normalization mode for Chroma feature vectors across time frames.
+#derive(Eq, Debug)
 pub(all) enum ChromaNorm {
   None
   L1
   L2
   Max
-} derive(Eq, Debug)
+}
 
 ///|
 /// Returns standard pitch class name for index 0..=11 (0 = C, 9 = A, etc.).

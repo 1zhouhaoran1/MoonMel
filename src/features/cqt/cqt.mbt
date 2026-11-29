@@ -5,6 +5,7 @@ let cqt_pi : Double = 3.14159265358979323846264338327950288
 
 ///|
 /// Configuration for Constant-Q Transform.
+#derive(Eq, Debug)
 pub(all) struct CqtConfig {
   sample_rate : Int32
   hop_length : Int32
@@ -13,7 +14,7 @@ pub(all) struct CqtConfig {
   bins_per_octave : Int32
   tuning : Double
   power : Double
-} derive(Eq, Debug)
+}
 
 ///|
 /// Default CqtConfig (16 kHz, 512 hop, C1 min frequency 32.7 Hz, 84 bins / 7 octaves, 12 bins/octave).

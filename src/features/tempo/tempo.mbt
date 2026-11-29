@@ -1,5 +1,6 @@
 ///|
 /// Configuration for tempogram computation and tempo estimation.
+#derive(Debug)
 pub(all) struct TempoConfig {
   min_bpm : Double // Minimum BPM bound (default 30.0)
   max_bpm : Double // Maximum BPM bound (default 300.0)
@@ -7,7 +8,7 @@ pub(all) struct TempoConfig {
   std_bpm : Double // Prior standard deviation in log2-BPM space (default 1.0)
   win_length : Int32 // Analysis window in onset frames (default 192)
   hop_length : Int32 // Hop length in onset frames (default 1)
-} derive(Debug)
+}
 
 ///|
 /// Default tempo configuration.
@@ -24,11 +25,12 @@ pub fn TempoConfig::default() -> TempoConfig {
 
 ///|
 /// Result of tempogram analysis.
+#derive(Debug)
 pub(all) struct TempogramResult {
   tempogram : @types.FeatureMatrix // Matrix of shape [n_lags, n_frames]
   tempi : Array[Double] // BPM frequency associated with each lag row
   bpm : Double // Estimated primary global tempo in BPM
-} derive(Debug)
+}
 
 ///|
 /// Log2 helper.

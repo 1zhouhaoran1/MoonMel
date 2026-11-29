@@ -16,12 +16,13 @@ pub fn spectral_contrast_audio(@types.AudioBuffer, @types.FeatureConfig, contras
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) struct ContrastConfig {
   n_bands : Int32
   f_min : Double
   quantile : Double
   linear : Bool
-} derive(@debug.Debug)
+}
 pub fn ContrastConfig::default() -> Self
 pub fn ContrastConfig::to_repr(Self) -> @debug.Repr
 

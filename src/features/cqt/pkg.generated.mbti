@@ -14,6 +14,7 @@ pub fn cqt_frequencies(CqtConfig) -> Array[Double]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct CqtConfig {
   sample_rate : Int32
   hop_length : Int32
@@ -22,7 +23,7 @@ pub(all) struct CqtConfig {
   bins_per_octave : Int32
   tuning : Double
   power : Double
-} derive(Eq, @debug.Debug)
+}
 pub fn CqtConfig::default() -> Self
 pub fn CqtConfig::equal(Self, Self) -> Bool
 pub fn CqtConfig::not_equal(Self, Self) -> Bool

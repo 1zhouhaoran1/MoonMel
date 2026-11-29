@@ -1,12 +1,14 @@
 ///|
 /// Mask calculation mode for Harmonic-Percussive Source Separation.
+#derive(Eq, Debug)
 pub(all) enum MaskMode {
   Soft
   Hard
-} derive(Eq, Debug)
+}
 
 ///|
 /// Configuration parameters for Harmonic-Percussive Source Separation (HPSS).
+#derive(Eq, Debug)
 pub(all) struct HpssConfig {
   kernel_harm : Int32
   kernel_perc : Int32
@@ -14,7 +16,7 @@ pub(all) struct HpssConfig {
   margin_harm : Double
   margin_perc : Double
   mask_mode : MaskMode
-} derive(Eq, Debug)
+}
 
 ///|
 /// Default HPSS configuration (librosa-aligned default sizes: 31 time frames, 31 freq bins, power 2.0).
@@ -31,12 +33,13 @@ pub fn HpssConfig::default() -> HpssConfig {
 
 ///|
 /// Result of Harmonic-Percussive Source Separation.
+#derive(Debug)
 pub(all) struct HpssResult {
   harmonic : @types.FeatureMatrix
   percussive : @types.FeatureMatrix
   harmonic_mask : @types.FeatureMatrix
   percussive_mask : @types.FeatureMatrix
-} derive(Debug)
+}
 
 ///|
 /// In-place insertion sort on double array slice [0..<len].

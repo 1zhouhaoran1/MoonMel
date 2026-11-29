@@ -1,5 +1,5 @@
 ///| Real-time streaming audio feature extractor.
-/// Reuses FFT buffers and a filterbank; returned matrices and arbitrary-size transforms allocate.
+/// Reuses FFT buffers and a filterbank. Arbitrary-length FFT scratch is reused within each batch.
 /// Streaming uses left-aligned complete frames, independent of config.center.
 
 ///|
@@ -58,8 +58,19 @@ pub fn StreamingExtractor::push_samples(
   self : StreamingExtractor,
   chunk : Array[Double],
 ) -> Unit {
-  for sample in chunk {
-    self.buffer.push(sample)
+  let gap = self.buffer_start - self.buffer.length()
+  let skip = if gap > 0 {
+    if gap < chunk.length() {
+      gap
+    } else {
+      chunk.length()
+    }
+  } else {
+    0
+  }
+  self.buffer_start = self.buffer_start - skip
+  for i in skip..<chunk.length() {
+    self.buffer.push(chunk[i])
   }
 }
 
@@ -119,6 +130,10 @@ pub fn StreamingExtractor::pop_mel_frames(
   let n_fft = self.config.n_fft
   let hop = self.config.hop_length
   let n_bins = n_fft / 2 + 1
+  let transform = match @fft.TransformWorkspace::new(n_fft) {
+    Ok(value) => value
+    Err(_) => abort("Validated streaming FFT size is inconsistent")
+  }
   let out = @types.FeatureMatrix::zeros(n_mels, n_frames)
 
   for frame = 0; frame < n_frames; frame = frame + 1 {
@@ -126,7 +141,7 @@ pub fn StreamingExtractor::pop_mel_frames(
 
     @framing.window_frame(self.buffer, offset, self.window, self.fft_re)
     self.fft_im.fill(0.0)
-    match @fft.transform_in_place(self.fft_re, self.fft_im, n_fft, false) {
+    match transform.apply(self.fft_re, self.fft_im, false) {
       Ok(_) => ()
       Err(_) => abort("Validated streaming FFT buffers are inconsistent")
     }
@@ -156,18 +171,22 @@ pub fn StreamingExtractor::pop_mel_frames(
 
   // The cursor can pass the current buffer for hop > n_fft. Preserve that
   // gap so the next arriving chunks resume on the original sample timeline.
-  self.buffer_start = self.buffer_start + n_frames * hop
-  if self.buffer_start >= self.buffer.length() {
-    self.buffer_start = self.buffer_start - self.buffer.length()
+  let last_start = self.buffer_start + (n_frames - 1) * hop
+  let remaining_from_last = self.buffer.length() - last_start
+  if hop >= remaining_from_last {
+    self.buffer_start = hop - remaining_from_last
     self.buffer = []
-  } else if self.buffer_start >= self.buffer.length() / 2 {
-    let remaining = self.buffer.length() - self.buffer_start
-    let compacted = Array::make(remaining, 0.0)
-    for i in 0..<remaining {
-      compacted[i] = self.buffer[self.buffer_start + i]
+  } else {
+    self.buffer_start = last_start + hop
+    if self.buffer_start >= self.buffer.length() / 2 {
+      let remaining = self.buffer.length() - self.buffer_start
+      let compacted = Array::make(remaining, 0.0)
+      for i in 0..<remaining {
+        compacted[i] = self.buffer[self.buffer_start + i]
+      }
+      self.buffer = compacted
+      self.buffer_start = 0
     }
-    self.buffer = compacted
-    self.buffer_start = 0
   }
 
   out
