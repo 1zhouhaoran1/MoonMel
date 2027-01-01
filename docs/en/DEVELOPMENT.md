@@ -4,7 +4,9 @@
 
 ## Toolchain
 
-Require `moonc >= 1.0.0-rc1`, Node.js 22.12+ or 24+, pnpm 11.14.0. Verify with `node tools/quality/check-toolchain.mjs`. The acceptance workstation's isolated SDK is `A:/DevEnv/SDKs/MoonBit/moonmel-1.0.0-rc1` (moonc 1.0.0-rc1); select it with `. ./tools/dev/activate.ps1`, or point `MOONMEL_MOON_HOME` at another toolchain. This does not change the system installation.
+The library supports `moonc >= 1.0.0-rc1`. Run `node tools/quality/check-toolchain.mjs` to check this minimum. For reproducible builds use [the project pin](../../tools/dev/moonbit-version), currently `moonc v1.0.0-rc3+59b6157b9` with `moon 0.1.20261218`, Node.js 22.12+ or 24+, and pnpm 11.14.0.
+
+On the Windows development machine, run `. ./tools/dev/activate.ps1` to select `A:/DevEnv/SDKs/MoonBit/moonmel-1.0.0-rc3` for the current shell. To test another SDK, set `MOONMEL_MOON_HOME` before activation. When testing RC1, use `moon check --no-mbti` to avoid rewriting the RC3 interface headers.
 
 ```sh
 moon info
@@ -22,17 +24,21 @@ moon run examples/waveform --target js
 
 On Windows, the verified Native configuration uses complete Visual Studio C++ tools and Windows SDK headers/libraries. Use the Native commands above, or `pwsh -File tools/quality/test-native.ps1` for tests and add `-Build` for a release build. The helper now lets Moon select its supported compiler rather than forcing MinGW, and preserves explicit caller compiler settings. The [acceptance record](ACCEPTANCE.md) records local and remote results separately.
 
-The RC1 formatter uses `#derive(...)` before type declarations. Browser exports use `#export_name` on adapters with fixed-size foreign inputs. Run `moon info` and `moon fmt --check` when updating interfaces.
+Place `#derive(...)` before type declarations. Browser exports use `#export_name` on adapters with fixed-size foreign inputs. Run `moon info` and `moon fmt --check` when updating interfaces.
 
 The [0.1.6 development series](DEVELOPMENT_SERIES.md) documents the new WAV, streaming, CMVN and frame-batch APIs. CI also runs `node --test tools/quality/check-architecture.test.mjs`; architecture checks read the current module namespace and count actual internal imports.
 
 ## Browser
 
+Run pnpm inside `playground` so Corepack reads the version in `package.json`.
+
 ```sh
-pnpm --dir playground install --frozen-lockfile
-pnpm --dir playground run dev
-pnpm --dir playground run build
-pnpm --dir playground test
+cd playground
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
+pnpm test
+cd ..
 ```
 
 `predev` and `prebuild` run `tools/build/sync-web.mjs`. Generated JS lives under ignored `playground/src/generated`; do not edit it. Production output is `playground/dist`. The Node binding tests exercise failed inputs, malicious WAV lengths, decoded audio recomputation, arbitrary FFTs and short-window alignment.
@@ -43,11 +49,13 @@ Use `uv`; do not install into a shared base interpreter. On Windows all new envi
 
 ```powershell
 uv venv A:\DevEnv\Envs\moonmel_py --python 3.13
-uv pip install --python A:\DevEnv\Envs\moonmel_py\Scripts\python.exe -r tools/reference/requirements.txt
+uv pip install --link-mode copy --python A:\DevEnv\Envs\moonmel_py\Scripts\python.exe -r tools/reference/requirements.txt
 & A:\DevEnv\Envs\moonmel_py\Scripts\python.exe tools/reference/check_parity.py
 ```
 
-If this environment already exists, skip creation and use it. On Linux/macOS choose an isolated development environment in the host's approved environment directory and pass its interpreter to `uv pip install --python`. The script builds current JS, compares complete Mel/Log-Mel/MFCC matrices plus selected STFT bins and records actual package versions and tolerances. `validate_reference.py` only generates older spot-check vectors; generating those vectors does not itself prove MoonMel parity.
+Skip creation if the environment exists. Copy mode keeps the installed packages usable after cache cleanup. To repair broken cache links, add `--reinstall` to the install command. On Linux/macOS, pass the path to an isolated interpreter to `uv pip install --python`.
+
+The script builds current JS, compares complete Mel/Log-Mel/MFCC matrices plus selected STFT bins and records actual package versions and tolerances. `validate_reference.py` only generates older spot-check vectors.
 
 ## Local performance benchmark
 
@@ -62,10 +70,10 @@ The benchmark uses deterministic 16 kHz audio, eight warmups and 21 timed runs p
 
 ## CI and publishing
 
-`.github/workflows/ci.yml` performs check, build, test and example execution for all four targets, then builds the demo and tests its bindings. The workflow pins compiler build `1.0.0-rc1+3c0520448` and checks the minimum version. See GitHub Actions for actual remote results. Install the package with `moon add 1zhouhaoran1/moonmel@0.1.8`. Use `moon publish` to release a new version to Mooncakes.
+`.github/workflows/ci.yml` checks, builds, tests and runs all three examples on four targets. It also builds the demo and tests its bindings. CI, Pages and Copilot use the [same setup action](../../.github/actions/setup-moonbit/action.yml) to install and verify the pinned build. See GitHub Actions for remote results. Install the package with `moon add 1zhouhaoran1/moonmel@0.1.9`. Use `moon publish` to release a new version to Mooncakes.
 
 Build Windows Native release artifacts with `moon build --target native --release` in an MSVC developer environment.
 
 ## GitHub Pages
 
-The live demo is https://1zhouhaoran1.github.io/MoonMel/. `.github/workflows/pages.yml` rebuilds MoonBit bindings, verifies browser bindings and deploys the Vite output after relevant main-branch changes. Its base URL comes from the Pages metadata; local dev stays at `/`. To inspect a matching local build, run `pnpm --dir playground run build --base /MoonMel/`.
+The live demo is https://1zhouhaoran1.github.io/MoonMel/. `.github/workflows/pages.yml` rebuilds MoonBit bindings, verifies browser bindings and deploys the Vite output after relevant main-branch changes. The base URL comes from the Pages metadata. Local development uses `/`. To inspect a matching build, run `pnpm run build --base /MoonMel/` in `playground`.

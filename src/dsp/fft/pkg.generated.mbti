@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "1zhouhaoran1/moonmel/src/dsp/fft"
 
 import {
@@ -35,9 +35,7 @@ pub fn transform_in_place(Array[Double], Array[Double], Int32, Bool) -> Result[U
 // Errors
 
 // Types and methods
-pub struct TransformWorkspace {
-  // private fields
-}
+type TransformWorkspace
 pub fn TransformWorkspace::apply(Self, Array[Double], Array[Double], Bool) -> Result[Unit, @types.MelError]
 pub fn TransformWorkspace::new(Int32) -> Result[Self, @types.MelError]
 

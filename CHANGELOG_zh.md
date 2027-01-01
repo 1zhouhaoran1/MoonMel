@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md)
 
+## [0.1.9] - 2027-01-01
+
+- 本机开发、CI、Pages 和 Copilot 统一使用 MoonBit `1.0.0-rc3+59b6157b9`，库仍兼容 RC1。
+- 将 `TransformWorkspace` 声明为不透明类型，消除 RC3 警告 0102。字段继续对外隐藏，`new` 和 `apply` 签名不变。
+
 ## [0.1.8] - 2026-11-29
 
 - 最低工具链提升到 MoonBit 1.0.0-rc1，CI 与 GitHub Pages 固定到验证过的编译器构建。

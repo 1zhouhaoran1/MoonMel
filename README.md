@@ -5,9 +5,9 @@
 
 ## Run from source
 
-Install [MoonBit](https://www.moonbitlang.com/download/) with `moonc >= 1.0.0-rc1`. The local benchmark uses Node.js 22.12+ or 24+. The browser demo also needs pnpm 11. Install version 0.1.8 with `moon add 1zhouhaoran1/moonmel@0.1.8`.
+Install [MoonBit](https://www.moonbitlang.com/download/) with `moonc >= 1.0.0-rc1`. Development and CI use [RC3](tools/dev/moonbit-version). The local benchmark uses Node.js 22.12+ or 24+. The browser demo also needs pnpm 11. Install version 0.1.9 with `moon add 1zhouhaoran1/moonmel@0.1.9`.
 
-Version **0.1.8** adds RC1 compatibility to the FFT, Mel projection and streaming improvements in 0.1.7. The [changelog](CHANGELOG.md) records the changes. The channel-preserving WAV, streaming batch and CMVN APIs have been available since 0.1.6.
+Version **0.1.9** passes strict compiler checks on MoonBit RC3 and RC1. The FFT workspace is now opaque. Its `new` and `apply` signatures are unchanged. See the [changelog](CHANGELOG.md) for details.
 
 ```sh
 git clone https://github.com/1zhouhaoran1/MoonMel.git
@@ -33,8 +33,9 @@ On the project's Windows workstation, select the installed isolated compiler fir
 ## Browser demonstration
 
 ```sh
-pnpm --dir playground install --frozen-lockfile
-pnpm --dir playground run dev
+cd playground
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 Open `http://localhost:5173`. `predev` and `prebuild` regenerate the browser bindings from current MoonBit sources, so compiler output is not maintained by hand. The page executes generated **JavaScript in a Web Worker**; WASM is a supported library build target. Audio stays on the device.
@@ -91,11 +92,12 @@ node tools/quality/check-architecture.mjs
 moon check --deny-warn
 moon test --deny-warn
 moon test --target js --deny-warn
-pnpm --dir playground run build
-pnpm --dir playground test
+cd playground
+pnpm run build
+pnpm test
 ```
 
-[Project CI](.github/workflows/ci.yml) runs check/build/test and the basic example for WASM, WASM-GC, JS and Native, plus a fresh playground build and binding integration tests. CI validates compiler minimum version. A configured workflow is not evidence that a remote run has passed; consult GitHub Actions for that state.
+[Project CI](.github/workflows/ci.yml) checks, builds, tests and runs all three examples on WASM, WASM-GC, JS and Native. It also builds the playground and tests the browser bindings. See [GitHub Actions](https://github.com/1zhouhaoran1/MoonMel/actions/workflows/ci.yml) for remote results.
 
 For Windows Native, install Visual Studio C++ Build Tools and the Windows SDK. Run `pwsh -File tools/quality/test-native.ps1` for tests, or add `-Build` for a release build. See the acceptance record for the verified toolchain and example outputs.
 

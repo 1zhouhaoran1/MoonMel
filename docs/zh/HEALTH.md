@@ -2,7 +2,11 @@
 
 [English](../en/HEALTH.md)
 
-## 结论
+## MoonBit RC3 验证 · 2027-01-01
+
+RC3 和 RC1 均通过四端严格检查，每个版本通过 638 项测试，其中 WASM、WASM-GC、JS 各 160 项，Windows Native 158 项。RC3 四端发行构建及三个示例均通过。演示页按 Pages 路径构建成功，13 项 Node 测试通过，八组 librosa 对照结果与[参考报告](../../tools/reference/parity_report.json)一致。以上为本地结果，复现方法见[开发指南](DEVELOPMENT.md)。
+
+## 早期审查结论
 
 项目具备研究实现和已经验证的核心流水线，不等于整个库获得外部数值认证。基线 WASM/JS 各 105 个测试通过，但未覆盖短窗偏移、任意复数 FFT、流式窗/步长及错误返回。已复现五类失败回归；任意复数路径曾卡住，停止进程后修复。默认 Windows MSVC 缺失配置的头文件，属于环境问题，不混算为源码缺陷。
 

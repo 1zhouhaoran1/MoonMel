@@ -6,7 +6,7 @@ This record covers 0.1.8 and the engineering checks run on 2026-11-29. The GitHu
 
 | Requirement | Reproducible evidence |
 | --- | --- |
-| 1. MoonBit implementation and moonc ≥ 1.0.0-rc1 | The DSP, facade, CLI and examples are written in MoonBit. The checked local compiler and CI pin are `v1.0.0-rc1+3c0520448` with `moon 0.1.20261126`. |
+| 1. MoonBit implementation and moonc ≥ 1.0.0-rc1 | The DSP, facade, CLI and examples are written in MoonBit. The November checks and CI used `v1.0.0-rc1+3c0520448` with `moon 0.1.20261126`. See the [development guide](DEVELOPMENT.md) for the current toolchain. |
 | 2. Public GitHub and clear history | The [repository](https://github.com/1zhouhaoran1/MoonMel) is public. The default branch is `main`, and releases use the `1zhouhaoran1` account. |
 | 3. Clear source structure and working core | The architecture check covers 35 packages and 89 internal imports across DSP, features, analysis, facade and web bindings. |
 | 4. Reproducible README | The [README](../../README.md) provides source and package installation, examples and expected results. See the [development guide](DEVELOPMENT.md) for setup and benchmarks. |

@@ -9,7 +9,7 @@ Follows global directives from `C:/Users/www17/AGENT.md`.
 - **Author**: zhr (3449002191@qq.com)
 - **Target Platforms**: WebAssembly (WASM), JavaScript (JS), Native
 - **Primary Toolchain**:
-  - MoonBit: minimum `moonc 1.0.0-rc1`; CI pins `moonc v1.0.0-rc1+3c0520448` and `moon 0.1.20261126`. Isolated SDK: `A:\DevEnv\SDKs\MoonBit\moonmel-1.0.0-rc1`; activate with `. ./tools/dev/activate.ps1`.
+  - MoonBit: minimum `moonc 1.0.0-rc1`. The project pin in `tools/dev/moonbit-version` selects `moonc v1.0.0-rc3+59b6157b9` and `moon 0.1.20261218`. Activate the isolated SDK at `A:\DevEnv\SDKs\MoonBit\moonmel-1.0.0-rc3` with `. ./tools/dev/activate.ps1`.
   - Node / Web: `pnpm` exclusively (`A:\DevEnv\PackageManagers\pnpm\bin`), Vite + TailwindCSS
   - Python (Reference): `A:\DevEnv\Envs\moonmel_py` via `uv` (`numpy 2.5.3`, `scipy 1.18.1`, `librosa 1.0.0`)
 

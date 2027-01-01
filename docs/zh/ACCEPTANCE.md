@@ -6,7 +6,7 @@
 
 | 要求 | 复现证据 |
 | --- | --- |
-| 1. MoonBit 主实现，moonc ≥ 1.0.0-rc1 | 算法、门面、CLI 和示例均使用 MoonBit。本地验证及 CI 固定到 `v1.0.0-rc1+3c0520448`，`moon 0.1.20261126`。 |
+| 1. MoonBit 主实现，moonc ≥ 1.0.0-rc1 | 算法、门面、CLI 和示例均使用 MoonBit。11 月验收及当时的 CI 使用 `v1.0.0-rc1+3c0520448` 和 `moon 0.1.20261126`。当前工具链见[开发指南](DEVELOPMENT.md)。 |
 | 2. 仓库公开，提交清晰 | [GitHub 仓库](https://github.com/1zhouhaoran1/MoonMel)公开，默认分支为 `main`，发布提交由 `1zhouhaoran1` 推送。 |
 | 3. 结构清晰，核心功能可用 | 架构检查覆盖 35 个包和 89 条内部依赖。DSP、特征、分析流水线、门面和浏览器绑定分层。 |
 | 4. README 可复现 | [README](../../README_zh.md)包含源码运行、安装命令和示例预期输出，[开发指南](DEVELOPMENT.md)包含工具链与本机基准。 |

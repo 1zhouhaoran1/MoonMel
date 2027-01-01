@@ -20,11 +20,7 @@ jobs:
         target: [wasm, wasm-gc, js, native]
     steps:
       - uses: actions/checkout@v5
-      - name: Install MoonBit
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-moonbit.sh
-          bash /tmp/install-moonbit.sh '1.0.0-rc1+3c0520448'
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/setup-moonbit
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -53,11 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Install MoonBit
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-moonbit.sh
-          bash /tmp/install-moonbit.sh '1.0.0-rc1+3c0520448'
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/setup-moonbit
       - uses: actions/setup-node@v5
         with:
           node-version: '24'

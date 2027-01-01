@@ -4,7 +4,9 @@
 
 ## 工具链
 
-要求 `moonc >= 1.0.0-rc1`、Node.js 22.12+ 或 24+、pnpm 11.14.0。`node tools/quality/check-toolchain.mjs` 检查版本。本机隔离 SDK 位于 `A:/DevEnv/SDKs/MoonBit/moonmel-1.0.0-rc1`，用 `. ./tools/dev/activate.ps1` 选择，或用 `MOONMEL_MOON_HOME` 指向其他工具链。
+库支持 `moonc >= 1.0.0-rc1`，可用 `node tools/quality/check-toolchain.mjs` 检查最低版本。复现当前构建请使用[项目固定版本](../../tools/dev/moonbit-version) `moonc v1.0.0-rc3+59b6157b9`、`moon 0.1.20261218`、Node.js 22.12+ 或 24+、pnpm 11.14.0。
+
+本机用 `. ./tools/dev/activate.ps1` 在当前 PowerShell 会话启用隔离 SDK `A:/DevEnv/SDKs/MoonBit/moonmel-1.0.0-rc3`。测试其他版本时，先设置 `MOONMEL_MOON_HOME` 再激活。回测 RC1 时使用 `moon check --no-mbti`，避免改写 RC3 生成的接口文件头。
 
 ```sh
 moon info
@@ -22,17 +24,21 @@ moon run examples/waveform --target js
 
 Windows Native 已验证的配置使用 Visual Studio C++ Build Tools 和 Windows SDK。使用上述 Native 命令，或运行 `pwsh -File tools/quality/test-native.ps1` 测试，添加 `-Build` 进行发行构建。工具链和复现结果见[验收记录](ACCEPTANCE.md)。
 
-RC1 将 `#derive(...)` 放在类型声明之前。浏览器通过带 `#export_name` 的适配函数接收固定长度数组。更新接口时运行 `moon info` 与 `moon fmt --check`。
+将 `#derive(...)` 放在类型声明之前。浏览器通过带 `#export_name` 的适配函数接收固定长度数组。更新接口时运行 `moon info` 与 `moon fmt --check`。
 
 [0.1.6 开发记录](DEVELOPMENT_SERIES.md)说明新增 WAV、流式、CMVN 与帧拼接 API。CI 另执行 `node --test tools/quality/check-architecture.test.mjs`，架构检查读取当前模块命名空间并统计真实内部依赖。
 
 ## 演示页
 
+在 `playground` 目录运行 pnpm，确保 Corepack 读取该目录 `package.json` 指定的版本。
+
 ```sh
-pnpm --dir playground install --frozen-lockfile
-pnpm --dir playground run dev
-pnpm --dir playground run build
-pnpm --dir playground test
+cd playground
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
+pnpm test
+cd ..
 ```
 
 启动与构建前自动执行 `tools/build/sync-web.mjs`。生成 JS 位于忽略目录 `playground/src/generated`，不要手工修改。生产输出 `playground/dist`。绑定测试覆盖错误输入、恶意 WAV 长度、解码音频重算、任意 FFT、短窗偏移。
@@ -43,11 +49,13 @@ pnpm --dir playground test
 
 ```powershell
 uv venv A:\DevEnv\Envs\moonmel_py --python 3.13
-uv pip install --python A:\DevEnv\Envs\moonmel_py\Scripts\python.exe -r tools/reference/requirements.txt
+uv pip install --link-mode copy --python A:\DevEnv\Envs\moonmel_py\Scripts\python.exe -r tools/reference/requirements.txt
 & A:\DevEnv\Envs\moonmel_py\Scripts\python.exe tools/reference/check_parity.py
 ```
 
-已有环境时跳过创建。其他平台在批准的环境目录创建隔离环境，再将解释器传给 `uv pip install --python`。脚本重新构建当前 JS，比较完整 Mel/Log-Mel/MFCC 与选定 STFT 频点，并记录实际版本和容差。旧 `validate_reference.py` 只生成抽查向量，生成向量本身不等于验证 MoonMel。
+已有环境时跳过创建。复制模式可避免清理 uv 缓存后已安装的包失效。修复已断开的缓存链接时，在安装命令中加上 `--reinstall`。其他平台将隔离环境的解释器路径传给 `uv pip install --python`。
+
+脚本重新构建当前 JS，比较完整 Mel/Log-Mel/MFCC 与选定 STFT 频点，并记录实际版本和容差。旧 `validate_reference.py` 只生成抽查向量。
 
 ## 本机性能基准
 
@@ -62,10 +70,10 @@ node tools/benchmark/core.mjs
 
 ## CI 与发布
 
-`.github/workflows/ci.yml` 覆盖四目标检查、构建、测试与示例，再构建演示页和测试绑定。工作流固定使用 `1.0.0-rc1+3c0520448` 并检查编译器门槛。远端状态以 GitHub Actions 为准。使用 `moon add 1zhouhaoran1/moonmel@0.1.8` 安装包，新版本通过 `moon publish` 发布到 Mooncakes。
+`.github/workflows/ci.yml` 在四个目标执行检查、构建、测试与三个示例，另构建演示页并测试绑定。CI、Pages 和 Copilot 通过[同一安装步骤](../../.github/actions/setup-moonbit/action.yml)安装并核对固定的编译器构建。远端状态以 GitHub Actions 为准。使用 `moon add 1zhouhaoran1/moonmel@0.1.9` 安装包，新版本通过 `moon publish` 发布到 Mooncakes。
 
 Windows Native 的发行构建在完整 MSVC 开发者环境运行 `moon build --target native --release`。
 
 ## GitHub Pages
 
-在线演示：https://1zhouhaoran1.github.io/MoonMel/ 。`.github/workflows/pages.yml` 在 main 的相关源码变化后重新生成 MoonBit 绑定、验证绑定并部署 Vite 输出。资源前缀来自 Pages 元数据，本地开发仍使用 `/`。可通过 `pnpm --dir playground run build --base /MoonMel/` 检查同样的构建。
+[在线演示](https://1zhouhaoran1.github.io/MoonMel/)由 `.github/workflows/pages.yml` 在 main 的相关源码变化后重新生成 MoonBit 绑定、验证绑定并部署 Vite 输出。资源前缀来自 Pages 元数据，本地开发仍使用 `/`。在 `playground` 目录运行 `pnpm run build --base /MoonMel/` 可检查同样的构建。

@@ -1,0 +1,14 @@
+name: Set up MoonBit
+description: Install and verify the MoonMel compiler on Linux
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        version=$(<tools/dev/moonbit-version)
+        curl -fsSL --retry 3 https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/install-moonbit.sh"
+        bash "$RUNNER_TEMP/install-moonbit.sh" "$version"
+        echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+        actual=$("$HOME/.moon/bin/moonc" -v)
+        echo "$actual"
+        [[ "$actual" == "v$version "* ]] || { echo "Expected moonc v$version" >&2; exit 1; }

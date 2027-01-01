@@ -12,9 +12,9 @@ priv struct BluesteinWorkspace {
 ///|
 /// Reusable FFT state for buffers with a fixed transform length.
 /// Create separate workspaces for simultaneously executing transforms.
-pub struct TransformWorkspace {
-  priv size : Int32
-  priv bluestein : BluesteinWorkspace?
+struct TransformWorkspace {
+  size : Int32
+  bluestein : BluesteinWorkspace?
 }
 
 ///|

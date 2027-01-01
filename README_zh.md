@@ -5,9 +5,9 @@
 
 ## 从源码运行
 
-安装 [MoonBit](https://www.moonbitlang.com/download/)，要求 `moonc >= 1.0.0-rc1`。本机基准需要 Node.js 22.12+ 或 24+，浏览器演示还需 pnpm 11。使用 `moon add 1zhouhaoran1/moonmel@0.1.8` 安装 0.1.8。
+安装 [MoonBit](https://www.moonbitlang.com/download/)，要求 `moonc >= 1.0.0-rc1`。开发与 CI 使用 [RC3](tools/dev/moonbit-version)。本机基准需要 Node.js 22.12+ 或 24+，浏览器演示还需 pnpm 11。使用 `moon add 1zhouhaoran1/moonmel@0.1.9` 安装 0.1.9。
 
-**0.1.8** 在 0.1.7 的 FFT、Mel 投影及流式优化基础上完成 RC1 适配。详见[更新日志](CHANGELOG_zh.md)。保留声道的 WAV 解码、流式批次和 CMVN 接口自 0.1.6 起可用。
+**0.1.9** 通过 MoonBit RC3 和 RC1 的严格编译检查。FFT 工作区改为不透明类型，`new` 和 `apply` 签名不变。详见[更新日志](CHANGELOG_zh.md)。
 
 ```sh
 git clone https://github.com/1zhouhaoran1/MoonMel.git
@@ -33,8 +33,9 @@ MFCC: 13 x 63
 ## 浏览器演示
 
 ```sh
-pnpm --dir playground install --frozen-lockfile
-pnpm --dir playground run dev
+cd playground
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 打开 `http://localhost:5173`。启动与构建会重新编译 MoonBit 绑定，不再手工维护生成代码。当前页实际在 Web Worker 中运行 **MoonBit 生成的 JS**；WASM 是库支持的编译目标。音频保留在本地。
@@ -91,11 +92,12 @@ node tools/quality/check-architecture.mjs
 moon check --deny-warn
 moon test --deny-warn
 moon test --target js --deny-warn
-pnpm --dir playground run build
-pnpm --dir playground test
+cd playground
+pnpm run build
+pnpm test
 ```
 
-[CI 工作流](.github/workflows/ci.yml) 覆盖 WASM、WASM-GC、JS、Native 的检查、构建、测试与基本示例，另构建演示页并验证浏览器绑定。配置文件存在不等于远端运行通过，实际状态以 GitHub Actions 为准。
+[CI 工作流](.github/workflows/ci.yml) 在 WASM、WASM-GC、JS、Native 上执行检查、构建、测试与三个示例，另构建演示页并验证浏览器绑定。远端结果见 [GitHub Actions](https://github.com/1zhouhaoran1/MoonMel/actions/workflows/ci.yml)。
 
 在 Windows 上运行 Native 目标前，安装 Visual Studio C++ Build Tools 和 Windows SDK。运行 `pwsh -File tools/quality/test-native.ps1` 测试，添加 `-Build` 进行发行构建。验证用工具链与示例输出见验收记录。
 

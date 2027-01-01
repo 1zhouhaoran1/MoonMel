@@ -2,7 +2,11 @@
 
 [中文](../zh/HEALTH.md)
 
-## Assessment
+## MoonBit RC3 verification · 2027-01-01
+
+Both RC3 and RC1 passed strict checks and 638 tests across WASM, WASM-GC, JS (160 each) and Windows Native (158). On RC3, release builds and all three examples passed on each target. The playground built with the Pages base path, all 13 Node tests passed, and the eight librosa comparisons matched the [reference report](../../tools/reference/parity_report.json). These checks ran locally. See the [development guide](DEVELOPMENT.md) to reproduce them.
+
+## Earlier assessment
 
 The project has a useful research implementation and a now-verified core pipeline, rather than broad external numerical certification. The initial source checkout had 105 passing tests on WASM and JS, but short-window alignment, arbitrary complex FFTs, streaming windows/hops and error envelopes were not covered. Five failing regressions were reproduced; the arbitrary complex path could hang, and was interrupted before repair. The default Windows MSVC installation could not compile because its configured headers were missing. That environmental failure is distinct from a source defect.
 

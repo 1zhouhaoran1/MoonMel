@@ -2,6 +2,11 @@
 
 [中文](CHANGELOG_zh.md)
 
+## [0.1.9] - 2027-01-01
+
+- Use MoonBit `1.0.0-rc3+59b6157b9` for local development, CI, Pages and Copilot. The library still supports RC1.
+- Make `TransformWorkspace` opaque to resolve RC3 warning 0102. Its fields remain hidden and the signatures of `new` and `apply` are unchanged.
+
 ## [0.1.8] - 2026-11-29
 
 - Require MoonBit 1.0.0-rc1 or later and pin the verified compiler build in CI and GitHub Pages.
